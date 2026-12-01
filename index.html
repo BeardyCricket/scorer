@@ -4291,6 +4291,7 @@ function playToday(){
   const late=rosterPlayers.filter(p=>sessionStatuses[p.name]==='late').map(p=>p.name);
   const all=[...present,...late]; // late players go last → assigned to later pairs
   if(all.length<6||all.length>15)return;
+  const savedOversPerPair=G.oversPerPair||4;
   G=freshState();
   G.numPlayers=all.length;
   G.numPairs=Math.ceil(all.length/2);
@@ -4300,7 +4301,7 @@ function playToday(){
   G.startTime=document.getElementById('r-start-time').value||'14:00';
   G.matchDurMins=rVenueMins;
   G.isIndoor=rVenueType==='indoor';
-  G.oversPerPair=G.oversPerPair||4;
+  G.oversPerPair=savedOversPerPair;
   G.playerSeedMap={};
   rosterPlayers.forEach(p=>{G.playerSeedMap[p.name]=p.seed||2;});
   G.locked=new Array(G.numPairs).fill(false);
