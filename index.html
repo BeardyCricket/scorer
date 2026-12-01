@@ -387,6 +387,14 @@ html,body{background:var(--bg);font-family:-apple-system,'SF Pro Text','Helvetic
           <button class="btn btn-secondary" id="r-over-5ball" onclick="rSetOverFormat5()" style="padding:9px;font-size:13px">5-ball</button>
         </div>
       </div>
+      <div style="margin-top:10px">
+        <label class="lbl">Overs per pair</label>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-primary" id="r-overs-4" onclick="setOversPerPair(4)" style="padding:9px;font-size:13px">4</button>
+          <button class="btn btn-secondary" id="r-overs-5" onclick="setOversPerPair(5)" style="padding:9px;font-size:13px">5</button>
+          <button class="btn btn-secondary" id="r-overs-6" onclick="setOversPerPair(6)" style="padding:9px;font-size:13px">6</button>
+        </div>
+      </div>
       <div class="seed-mode-row">
         <div>
           <div style="font-size:13px;font-weight:700">Seed mode</div>
@@ -1385,8 +1393,10 @@ function setVenue(type){
 function setOversPerPair(n){
   G.oversPerPair=n;
   [4,5,6].forEach(v=>{
-    const el=document.getElementById('overs-'+v);
-    if(el)el.className='btn '+(n===v?'btn-primary':'btn-secondary');
+    const a=document.getElementById('overs-'+v);
+    if(a)a.className='btn '+(n===v?'btn-primary':'btn-secondary');
+    const b=document.getElementById('r-overs-'+v);
+    if(b)b.className='btn '+(n===v?'btn-primary':'btn-secondary');
   });
   if(G.numPlayers){
     const totalOvers=G.numPairs*n;
@@ -4244,12 +4254,12 @@ function updateRosterToday(){
     <div class="today-line"><span>Late / arriving later</span><span style="font-weight:700;color:var(--orange)">${late.length}</span></div>
     <div class="today-line"><span>Not coming</span><span style="font-weight:700;color:var(--muted)">${absent.length}</span></div>
     <div class="today-line" style="font-weight:700"><span>Playing today</span><span>${total}</span></div>`;
-  const valid=total>=7&&total<=15;
+  const valid=total>=6&&total<=15;
   const seedValid=rSeedMode&&total>=8&&total<=14;
   document.getElementById('play-today-btn').style.display=valid?'block':'none';
   document.getElementById('play-today-btn').textContent=rSeedMode?'Start seed match →':'Play today →';
   if(!valid&&total>0){
-    div.innerHTML+=`<div style="font-size:12px;color:var(--muted);margin-top:6px">${total<7?'Need at least 7 players':'Max 15 players'}</div>`;
+    div.innerHTML+=`<div style="font-size:12px;color:var(--muted);margin-top:6px">${total<6?'Need at least 6 players':'Max 15 players'}</div>`;
   }
   if(rSeedMode&&valid&&!seedValid){
     div.innerHTML+=`<div style="font-size:12px;color:var(--orange);margin-top:6px">Seed mode requires 8–14 players</div>`;
@@ -4280,7 +4290,7 @@ function playToday(){
   const present=rosterPlayers.filter(p=>sessionStatuses[p.name]==='present').map(p=>p.name);
   const late=rosterPlayers.filter(p=>sessionStatuses[p.name]==='late').map(p=>p.name);
   const all=[...present,...late]; // late players go last → assigned to later pairs
-  if(all.length<7||all.length>15)return;
+  if(all.length<6||all.length>15)return;
   G=freshState();
   G.numPlayers=all.length;
   G.numPairs=Math.ceil(all.length/2);
@@ -4290,6 +4300,7 @@ function playToday(){
   G.startTime=document.getElementById('r-start-time').value||'14:00';
   G.matchDurMins=rVenueMins;
   G.isIndoor=rVenueType==='indoor';
+  G.oversPerPair=G.oversPerPair||4;
   G.playerSeedMap={};
   rosterPlayers.forEach(p=>{G.playerSeedMap[p.name]=p.seed||2;});
   G.locked=new Array(G.numPairs).fill(false);
