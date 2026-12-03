@@ -452,7 +452,8 @@ html,body{background:var(--bg);font-family:-apple-system,'SF Pro Text','Helvetic
         <div class="card-title">🏏 Send Beardy Cricket Wrapped 2026</div>
         <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Sends the Wrapped email to all players with ≥4 sessions in 2026 who have an active stats login. Each player sees their personalised year in stats at <strong>wrapped.html</strong>.</p>
         <div style="display:flex;gap:8px;align-items:center">
-          <button onclick="adminSendWrapped()" style="padding:7px 16px;background:#1E5C34;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">Send Wrapped emails</button>
+          <button onclick="adminSendWrapped(true)" style="padding:7px 16px;background:#7A6A54;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">Test (me only)</button>
+          <button onclick="adminSendWrapped()" style="padding:7px 16px;background:#1E5C34;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">Send to everyone</button>
           <div id="wrapped-status" style="font-size:12px;color:var(--muted)"></div>
         </div>
       </div>
@@ -2077,17 +2078,20 @@ async function adminSendConfirmations(){
 }
 
 // ── Send Wrapped emails ───────────────────────────────────────────────────
-async function adminSendWrapped(){
+async function adminSendWrapped(testMode=false){
   const statusEl=document.getElementById('wrapped-status');
-  if(!confirm('Send Beardy Wrapped 2026 emails to all qualifying players (≥4 sessions, active stats login)? This cannot be undone.'))return;
-  statusEl.style.color='var(--muted)';statusEl.textContent='Sending…';
+  const confirmMsg=testMode
+    ?'Send a test Wrapped email to thomasretter@yahoo.co.uk only?'
+    :'Send Beardy Wrapped 2026 emails to ALL qualifying players? This cannot be undone.';
+  if(!confirm(confirmMsg))return;
+  statusEl.style.color='var(--muted)';statusEl.textContent=testMode?'Sending test…':'Sending…';
   try{
     const{data:{session}}=await db.auth.getSession();
     const token=session?.access_token||SUPABASE_KEY;
     const res=await fetch(SUPABASE_URL+'/functions/v1/send-wrapped-emails',{
       method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-      body:JSON.stringify({})
+      body:JSON.stringify(testMode?{test:true}:{})
     });
     const json=await res.json().catch(()=>({}));
     if(json.ok){
