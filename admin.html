@@ -2081,7 +2081,7 @@ async function adminSendConfirmations(){
 async function adminSendWrapped(testMode=false){
   const statusEl=document.getElementById('wrapped-status');
   const confirmMsg=testMode
-    ?'Send a test Wrapped email to thomasretter@yahoo.co.uk only?'
+    ?'Send a test Wrapped email to beardy@beardycricket.com only?'
     :'Send Beardy Wrapped 2026 emails to ALL qualifying players? This cannot be undone.';
   if(!confirm(confirmMsg))return;
   statusEl.style.color='var(--muted)';statusEl.textContent=testMode?'Sending test…':'Sending…';
