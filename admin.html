@@ -452,6 +452,7 @@ html,body{background:var(--bg);font-family:-apple-system,'SF Pro Text','Helvetic
         <div class="card-title">🏏 Send Beardy Cricket Wrapped 2026</div>
         <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Sends the Wrapped email to all players with ≥4 sessions in 2026 who have an active stats login. Each player sees their personalised year in stats at <strong>wrapped.html</strong>.</p>
         <div style="display:flex;gap:8px;align-items:center">
+          <button onclick="adminPreviewWrapped()" style="padding:7px 16px;background:#4A7C8E;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">Preview list</button>
           <button onclick="adminSendWrapped(true)" style="padding:7px 16px;background:#7A6A54;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">Test (me only)</button>
           <button onclick="adminSendWrapped()" style="padding:7px 16px;background:#1E5C34;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">Send to everyone</button>
           <div id="wrapped-status" style="font-size:12px;color:var(--muted)"></div>
@@ -2078,6 +2079,28 @@ async function adminSendConfirmations(){
 }
 
 // ── Send Wrapped emails ───────────────────────────────────────────────────
+async function adminPreviewWrapped(){
+  const statusEl=document.getElementById('wrapped-status');
+  statusEl.style.color='var(--muted)';statusEl.textContent='Loading…';
+  try{
+    const{data:{session}}=await db.auth.getSession();
+    const token=session?.access_token||SUPABASE_KEY;
+    const res=await fetch(SUPABASE_URL+'/functions/v1/send-wrapped-emails',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify({preview:true})
+    });
+    const json=await res.json().catch(()=>({}));
+    if(json.ok && json.recipients){
+      const list=json.recipients.map(r=>`${r.name} (${r.matches} matches) — ${r.email}`).join('\n');
+      statusEl.style.color='var(--muted)';
+      statusEl.innerHTML=`<strong>${json.recipients.length} recipients:</strong><pre style="font-size:12px;margin:8px 0 0;white-space:pre-wrap">${list}</pre>`;
+    } else {
+      statusEl.style.color='var(--red)';statusEl.textContent='Error: '+(json.error||'Unknown error');
+    }
+  }catch(e){statusEl.style.color='var(--red)';statusEl.textContent='Error: '+e.message;}
+}
+
 async function adminSendWrapped(testMode=false){
   const statusEl=document.getElementById('wrapped-status');
   const confirmMsg=testMode
