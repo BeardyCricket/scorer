@@ -2,6 +2,81 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import md5 from 'https://esm.sh/md5@2.3.0'
 
+const LOGO_URL = 'https://www.beardycricket.com/wp-content/uploads/go-x/u/c933ac9f-3656-4e33-8b09-af22e1fab398/image-640x640.png'
+const STATS_URL = 'https://scorer.beardycricket.com/stats.html'
+
+function buildSfbEmail(firstName: string, months: number, expiryStr: string): string {
+  const expiry = new Date(expiryStr + 'T12:00:00Z').toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric',
+  })
+  return `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f4f4;font-family:sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4">
+  <tr><td style="padding:24px 16px">
+    <table width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto">
+
+      <tr><td style="background:#1E5C34;border-radius:16px 16px 0 0;padding:28px 24px 24px;text-align:center">
+        <img src="${LOGO_URL}" alt="Beardy Cricket" width="72" height="72" style="display:block;margin:0 auto 12px;border-radius:12px">
+        <p style="font-size:22px;font-weight:800;color:#F3EBD9;margin:0 0 2px">Beardy Cricket</p>
+        <p style="font-size:12px;color:#A8C9B0;margin:0;text-transform:uppercase;letter-spacing:1px">Stats for Balls</p>
+      </td></tr>
+
+      <tr><td style="background:#FFFDF8;border-radius:0 0 16px 16px;padding:24px">
+
+        <p style="font-size:16px;font-weight:700;color:#1E3A28;margin:0 0 4px">Hi ${firstName}!</p>
+        <p style="font-size:14px;color:#7A6A54;line-height:1.65;margin:0 0 20px">Your <strong>Stats for Balls</strong> subscription is now active &mdash; thanks for your support!</p>
+
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px">
+          <tr>
+            <td style="text-align:center;background:#F3EBD9;border-radius:10px;padding:12px 8px">
+              <p style="font-size:11px;font-weight:700;color:#7A6A54;text-transform:uppercase;letter-spacing:0.8px;margin:0 0 4px">Subscription</p>
+              <p style="font-size:18px;font-weight:800;color:#1E3A28;margin:0">${months} months</p>
+            </td>
+            <td style="width:12px"></td>
+            <td style="text-align:center;background:#F3EBD9;border-radius:10px;padding:12px 8px">
+              <p style="font-size:11px;font-weight:700;color:#7A6A54;text-transform:uppercase;letter-spacing:0.8px;margin:0 0 4px">Active until</p>
+              <p style="font-size:14px;font-weight:800;color:#1E3A28;margin:0">${expiry}</p>
+            </td>
+          </tr>
+        </table>
+
+        <p style="font-size:12px;font-weight:700;color:#7A6A54;text-transform:uppercase;letter-spacing:0.8px;margin:0 0 8px">&#128274; Accessing your stats</p>
+        <div style="background:#F3EBD9;border-radius:10px;padding:12px 14px;margin-bottom:20px">
+          <table cellpadding="0" cellspacing="0">
+            <tr><td style="padding:4px 0 4px 8px;font-size:13px;color:#1E3A28;line-height:1.6">&#8226;&nbsp; Go to <a href="${STATS_URL}" style="color:#1E5C34;font-weight:600;text-decoration:none">scorer.beardycricket.com/stats.html</a></td></tr>
+            <tr><td style="padding:4px 0 4px 8px;font-size:13px;color:#1E3A28;line-height:1.6">&#8226;&nbsp; If you haven&rsquo;t set up your login yet, click <strong>Forgot password</strong> and enter this email address.</td></tr>
+            <tr><td style="padding:4px 0 4px 8px;font-size:13px;color:#1E3A28;line-height:1.6">&#8226;&nbsp; You&rsquo;ll receive an email with a link to set your password &mdash; then log straight in.</td></tr>
+          </table>
+        </div>
+
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:20px">
+          <tr>
+            <td style="text-align:center">
+              <a href="${STATS_URL}" style="display:inline-block;background:#1E5C34;color:#fff;font-size:14px;font-weight:700;padding:13px 32px;border-radius:8px;text-decoration:none">Go to your stats &rarr;</a>
+            </td>
+          </tr>
+        </table>
+
+        <div style="border-top:1px solid #DDD5C4;padding-top:16px">
+          <p style="font-size:14px;color:#1E3A28;line-height:1.65;margin:0 0 8px">Thanks again!</p>
+          <p style="font-size:14px;color:#1E3A28;margin:0 0 16px"><strong>Tom</strong></p>
+          <p style="font-size:12px;color:#A89880;line-height:1.65;margin:0">Any questions? Call or text <strong style="color:#7A6A54">07939 957017</strong>, or simply reply to this email.</p>
+        </div>
+
+      </td></tr>
+
+      <tr><td style="padding:16px;text-align:center">
+        <p style="font-size:11px;color:#A89880;margin:0">Beardy Cricket &middot; <a href="${STATS_URL}" style="color:#A89880">scorer.beardycricket.com/stats.html</a></p>
+      </td></tr>
+
+    </table>
+  </td></tr>
+</table>
+</body></html>`
+}
+
 // ── Month lookup ──────────────────────────────────────────────────────────────
 const MONTHS: Record<string, number> = {
   january:1, february:2, march:3, april:4, may:5, june:6,
@@ -131,6 +206,10 @@ serve(async (req: Request) => {
         plainMatches.forEach((m, i) => {
           products.push({ productName: m[1].trim(), quantity: 1, orderKey: i === 0 ? orderId : `${orderId}-${i}` })
         })
+      } else if (/stats\s+for\s+balls/i.test(html)) {
+        const monthMatch = html.match(/(\d+)\s*month/i)
+        const months = monthMatch ? parseInt(monthMatch[1]) : 0
+        products.push({ productName: `Stats for balls - ${months} months`, quantity: 1, orderKey: orderId })
       } else {
         products.push({ productName: '', quantity: 1, orderKey: orderId })
       }
@@ -220,6 +299,56 @@ serve(async (req: Request) => {
 
   // ── Store each product as a separate signup row ───────────────────────────
   for (const product of products) {
+
+    // ── Stats for Balls subscription ───────────────────────────────────────
+    const sfbMonthMatch = product.productName.match(/stats\s+for\s+balls\s*-\s*(\d+)\s*months?/i)
+    if (sfbMonthMatch) {
+      const months = parseInt(sfbMonthMatch[1])
+      if (months > 0) {
+        const { data: existing } = await supabase
+          .from('player_access')
+          .select('premium_until, is_premium')
+          .eq('email', email)
+          .maybeSingle()
+
+        const now = new Date()
+        const currentExpiry = existing?.premium_until ? new Date(existing.premium_until + 'T00:00:00Z') : null
+        const baseDate = (currentExpiry && currentExpiry > now) ? currentExpiry : now
+        const newExpiry = new Date(baseDate)
+        newExpiry.setMonth(newExpiry.getMonth() + months)
+        const newExpiryStr = newExpiry.toISOString().slice(0, 10)
+
+        const { error: premErr } = await supabase
+          .from('player_access')
+          .update({ is_premium: true, premium_until: newExpiryStr })
+          .eq('email', email)
+
+        if (premErr) {
+          console.error('Failed to update premium for', email, premErr)
+        } else {
+          console.log(`Premium set for ${email}: ${months} months → expires ${newExpiryStr}`)
+          const resendKey = Deno.env.get('RESEND_API_KEY')
+          if (resendKey) {
+            const firstName = canonicalName.split(' ')[0]
+            const sfbRes = await fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                from: 'Beardy Cricket <beardy@beardycricket.com>',
+                to: email,
+                subject: `Your Stats for Balls subscription is active`,
+                html: buildSfbEmail(firstName, months, newExpiryStr),
+              }),
+            })
+            if (!sfbRes.ok) console.error('SFB email failed:', await sfbRes.text())
+            else console.log(`SFB confirmation sent to ${email}`)
+          }
+        }
+      }
+      continue
+    }
+
+    // ── Match signup ───────────────────────────────────────────────────────
     const { matchDate, venueCode } = parseProductName(product.productName)
 
     if (!matchDate) {

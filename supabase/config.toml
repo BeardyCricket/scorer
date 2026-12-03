@@ -1,0 +1,11 @@
+[functions.accept-challenge]
+verify_jwt = false
+
+[functions.send-match-summary]
+verify_jwt = false
+
+[functions.send-challenge-emails]
+verify_jwt = false
+
+[functions.send-wrapped-emails]
+verify_jwt = false
