@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1E5C34">
+<title>Beardy Cricket Wrapped 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  background:#1E5C34;
+  font-family:-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif;
+  color:#F3EBD9;
+  height:100%;
+  overflow:hidden;
+  touch-action:manipulation;
+}
+.hidden{display:none!important}
+
+/* ── Loading / Login ── */
+#screen-loading{
+  display:flex;align-items:center;justify-content:center;
+  height:100vh;font-size:16px;color:rgba(243,235,217,.6);
+  flex-direction:column;gap:12px;
+}
+.spin{
+  width:36px;height:36px;border-radius:50%;
+  border:3px solid rgba(243,235,217,.2);
+  border-top-color:#D4A843;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#screen-login{
+  display:flex;align-items:center;justify-content:center;
+  height:100vh;padding:24px;overflow-y:auto;
+}
+.login-card{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(243,235,217,.2);
+  border-radius:20px;padding:36px 28px;
+  width:100%;max-width:380px;text-align:center;
+  backdrop-filter:blur(12px);
+}
+.login-logo{
+  width:72px;height:72px;border-radius:50%;
+  margin:0 auto 20px;overflow:hidden;
+}
+.login-logo img{width:100%;height:100%;object-fit:cover;}
+.login-title{font-size:22px;font-weight:800;margin-bottom:6px;color:#F3EBD9;}
+.login-sub{font-size:13px;color:rgba(243,235,217,.6);margin-bottom:28px;}
+.login-inp{
+  width:100%;padding:13px 16px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(243,235,217,.25);
+  border-radius:10px;font-size:15px;color:#F3EBD9;
+  margin-bottom:10px;outline:none;
+  -webkit-appearance:none;
+}
+.login-inp::placeholder{color:rgba(243,235,217,.4);}
+.login-inp:focus{border-color:rgba(212,168,67,.7);}
+.login-btn{
+  width:100%;padding:14px;
+  background:#D4A843;color:#1E5C34;
+  border:none;border-radius:10px;
+  font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;
+  transition:opacity .2s;
+}
+.login-btn:disabled{opacity:.5;cursor:default;}
+.login-err{font-size:13px;color:#ff9e9e;margin-top:12px;min-height:18px;line-height:1.4;}
+.forgot-link{font-size:12px;color:rgba(243,235,217,.5);display:inline-block;margin-top:16px;text-decoration:none;}
+.forgot-link:hover{color:rgba(243,235,217,.8);}
+
+/* ── Wrapped container ── */
+#screen-wrapped{
+  position:fixed;inset:0;
+  overflow:hidden;
+  user-select:none;
+}
+
+/* Progress bar */
+#progress-bar{
+  position:absolute;top:0;left:0;right:0;
+  height:3px;z-index:200;
+  background:rgba(243,235,217,.2);
+}
+#progress-fill{
+  height:100%;background:#D4A843;
+  transition:width .3s ease;
+}
+
+/* Cards */
+.card-wrap{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:60px 28px 80px;
+  transition:opacity .3s ease;
+  overflow:hidden;
+  isolation:isolate;
+}
+.card-wrap.inactive{opacity:0;pointer-events:none;}
+.card-wrap.active{opacity:1;pointer-events:auto;}
+
+/* Sign-out */
+#signout-btn{
+  position:absolute;top:12px;right:16px;z-index:300;
+  font-size:12px;color:rgba(243,235,217,.55);
+  background:none;border:1px solid rgba(243,235,217,.2);
+  border-radius:20px;padding:5px 12px;cursor:pointer;
+}
+
+/* Nav hint */
+#nav-hint{
+  position:absolute;bottom:20px;left:0;right:0;
+  text-align:center;font-size:12px;color:rgba(243,235,217,.4);
+  pointer-events:none;
+  animation:pulse 2s ease-in-out infinite;
+  z-index:200;
+}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:.8}}
+
+/* Decorative cricket ball bg element */
+.bg-ball{
+  position:absolute;
+  border-radius:50%;
+  background:rgba(255,255,255,.025);
+  pointer-events:none;
+}
+
+/* ── Card content styles ── */
+.card-eyebrow{
+  font-size:11px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:#D4A843;margin-bottom:14px;
+}
+.card-heading{
+  font-size:28px;font-weight:800;line-height:1.15;
+  text-align:center;margin-bottom:12px;color:#F3EBD9;
+}
+.card-heading-sm{
+  font-size:22px;font-weight:800;line-height:1.2;
+  text-align:center;margin-bottom:10px;color:#F3EBD9;
+}
+.card-sub{
+  font-size:15px;color:rgba(243,235,217,.65);
+  text-align:center;line-height:1.5;margin-top:8px;
+}
+.stat-giant{
+  font-size:96px;font-weight:900;line-height:1;
+  color:#D4A843;text-align:center;
+  letter-spacing:-4px;
+  text-shadow:0 0 60px rgba(212,168,67,.4);
+}
+.stat-giant-sm{
+  font-size:72px;font-weight:900;line-height:1;
+  color:#D4A843;text-align:center;
+  letter-spacing:-2px;
+}
+.stat-label{
+  font-size:13px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;color:rgba(243,235,217,.55);
+  text-align:center;margin-top:6px;
+}
+
+/* Two-stat side by side */
+.stat-pair{
+  display:flex;gap:24px;align-items:flex-start;justify-content:center;
+  width:100%;margin:12px 0;
+}
+.stat-box{
+  flex:1;text-align:center;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(243,235,217,.12);
+  border-radius:16px;padding:20px 12px 16px;
+  max-width:160px;
+}
+.stat-box-num{
+  font-size:52px;font-weight:900;line-height:1;
+  color:#D4A843;letter-spacing:-2px;
+}
+.stat-box-lbl{
+  font-size:11px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:rgba(243,235,217,.55);margin-top:6px;
+}
+
+/* Player name highlight */
+.player-highlight{
+  display:inline-block;
+  background:#D4A843;color:#1E5C34;
+  padding:4px 16px;border-radius:30px;
+  font-weight:800;font-size:inherit;
+  margin:4px 0;
+}
+
+/* Summary card for final */
+.summary-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:10px;width:100%;max-width:360px;margin:16px auto 0;
+}
+.summary-cell{
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(243,235,217,.12);
+  border-radius:12px;padding:12px 10px;text-align:center;
+}
+.summary-cell-num{font-size:28px;font-weight:800;color:#D4A843;line-height:1;}
+.summary-cell-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(243,235,217,.5);margin-top:4px;}
+
+/* Buttons */
+.btn-row{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap;}
+.btn-gold{
+  padding:13px 24px;background:#D4A843;color:#1E5C34;
+  border:none;border-radius:30px;font-size:14px;font-weight:700;
+  cursor:pointer;transition:opacity .2s;
+}
+.btn-gold:hover{opacity:.85;}
+.btn-outline{
+  padding:13px 24px;background:transparent;color:#F3EBD9;
+  border:2px solid rgba(243,235,217,.35);border-radius:30px;
+  font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.btn-outline:hover{border-color:rgba(243,235,217,.7);}
+
+/* Not enough data card */
+.info-pill{
+  background:rgba(212,168,67,.15);
+  border:1px solid rgba(212,168,67,.3);
+  border-radius:12px;padding:16px 20px;text-align:center;
+  font-size:14px;color:rgba(243,235,217,.8);line-height:1.5;
+  margin-top:12px;max-width:320px;
+}
+
+/* Logo card */
+.logo-wrap{
+  width:120px;height:120px;border-radius:50%;
+  overflow:hidden;margin:0 auto 24px;
+  box-shadow:0 0 60px rgba(212,168,67,.35);
+  border:2px solid rgba(212,168,67,.4);
+}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;}
+
+/* Scoreline sub */
+.score-sub{
+  font-size:14px;color:rgba(243,235,217,.55);
+  text-align:center;margin-top:4px;
+}
+
+.twin-row{
+  display:flex;align-items:center;justify-content:center;
+  gap:20px;margin-top:16px;flex-wrap:wrap;
+}
+.twin-col{text-align:center;}
+.twin-name{
+  font-size:22px;font-weight:800;color:#D4A843;
+}
+.twin-sr{font-size:14px;color:rgba(243,235,217,.6);margin-top:4px;}
+
+.vs-divider{
+  font-size:13px;color:rgba(243,235,217,.35);
+  font-weight:700;
+}
+
+@media(max-width:380px){
+  .stat-giant{font-size:80px;}
+  .stat-giant-sm{font-size:60px;}
+  .stat-box-num{font-size:44px;}
+  .card-heading{font-size:24px;}
+}
+
+/* Background video on cards */
+.card-bg-video{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  object-fit:cover;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .6s ease;
+  z-index:-2;
+}
+.card-bg-video.loaded{opacity:.35;}
+.card-bg-overlay{
+  position:absolute;inset:0;
+  background:rgba(15,52,26,.72);
+  pointer-events:none;
+  z-index:-1;
+}
+
+/* hidden canvas for export */
+#export-canvas{display:none;}
+</style>
+</head>
+<body>
+
+<div id="screen-loading">
+  <div class="spin"></div>
+  <div>Loading your 2026…</div>
+</div>
+
+<div id="screen-pick" class="hidden">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="icons/apple-touch-icon.png" alt="Beardy Cricket" onerror="this.style.display='none'">
+    </div>
+    <div class="login-title">Beardy Cricket Wrapped</div>
+    <div class="login-sub">Your 2026 season in stats</div>
+    <select class="login-inp" id="pick-name" style="cursor:pointer;">
+      <option value="">— Who are you? —</option>
+    </select>
+    <button class="login-btn" id="pick-btn" onclick="doPick()" style="margin-top:6px;">Let's go →</button>
+    <div class="login-err" id="pick-err"></div>
+  </div>
+</div>
+
+<div id="screen-wrapped" class="hidden">
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+  <button id="signout-btn" onclick="doReset()">← Change name</button>
+  <div id="nav-hint">Tap anywhere to continue</div>
+  <div id="cards-container"></div>
+</div>
+
+<canvas id="export-canvas"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+'use strict';
+
+// ── Supabase ─────────────────────────────────────────────────────────────────
+const SUPABASE_URL = 'https://gdhqqcqzshvomnyfhsya.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_tYpM6ALOCT5Y39VjoKpSOw_QdL-K4Kv';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+const BAT_TYPES = new Set(['normal','wkt','bye','lb','nb']);
+const RUN_TYPES = new Set(['normal','wkt','nb']);
+const R2_BASE = 'https://pub-b3c7475c08524547a8ab44cff9b70045.r2.dev';
+function batRun(b){ return b.type === 'nb' ? Math.max(0, b.run - 2) : b.run; }
+function isBowlingWkt(b, name){ return b.type === 'wkt' && !(b.isRunout || b.dismissal === 'Run out') && b.bowling === name; }
+function isSix(b){ return RUN_TYPES.has(b.type) && batRun(b) === 6; }
+
+function clipUrl(m, b){
+  const date = m.matchDate || (m.matchId.match(/\d{4}-\d{2}-\d{2}/) || [])[0];
+  if(!date || b.over == null || b.ballNum == null) return null;
+  return `${R2_BASE}/${date}_ov${String(b.over+1).padStart(2,'0')}.${b.ballNum+1}.mp4`;
+}
+
+function findClip(playerName, wantSix){
+  // Walk matches newest-first to find the most recent matching clip
+  for(let i = allMatches.length - 1; i >= 0; i--){
+    const m = allMatches[i];
+    const ball = m.history.find(wantSix
+      ? b => b.facing === playerName && b.run === 6 && b.type === 'normal' && b.over != null && b.ballNum != null
+      : b => b.type === 'wkt' && b.bowling === playerName && !(b.isRunout || b.dismissal === 'Run out') && b.over != null && b.ballNum != null
+    );
+    if(ball){
+      const url = clipUrl(m, ball);
+      if(url) return url;
+    }
+  }
+  return null;
+}
+
+const NAME_CORRECTIONS = {'Domi':'Dom','Jural':'Jarell','Nero':'Niro','Noble Sekar':'Noble'};
+function cn(n){ return (n && NAME_CORRECTIONS[n]) || n; }
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let currentPlayer = null;
+let allMatches = [];      // {history, pairs, matchId, matchDate, venueCode}
+let currentCardIndex = 0;
+let cards = [];
+let touchStartX = 0;
+let isTransitioning = false;
+
+// ── Screen helpers ─────────────────────────────────────────────────────────────
+function show(id){
+  ['screen-loading','screen-pick','screen-wrapped'].forEach(s=>{
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+}
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmt1(n){ return isFinite(n) ? n.toFixed(1) : '—'; }
+function fmtInt(n){ return isFinite(n) ? Math.round(n).toString() : '—'; }
+
+// ── Init — load matches, then auto-load from URL param or show name picker ─────
+async function init(){
+  if(new Date() > new Date('2027-01-04')){
+    document.body.innerHTML = `<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1E3A28;text-align:center;padding:32px;font-family:sans-serif"><img src="icons/apple-touch-icon.png" width="72" style="border-radius:12px;margin-bottom:20px"><p style="color:#D4A843;font-size:22px;font-weight:900;margin:0 0 8px">Beardy Cricket Wrapped 2026</p><p style="color:#A8C9B0;font-size:15px;margin:0 0 24px">Wrapped 2026 has now closed.</p><a href="https://scorer.beardycricket.com/stats.html" style="background:#D4A843;color:#1E3A28;font-weight:800;padding:14px 32px;border-radius:8px;text-decoration:none;font-size:15px">See your stats year-round &rarr;</a></div>`;
+    return;
+  }
+  show('screen-loading');
+  try{
+    const { data: liveRows, error: lErr } = await db.from('live_scores')
+      .select('match_id, payload')
+      .not('match_id', 'like', 'beardy-test-%')
+      .eq('payload->>status', 'finished');
+    if(lErr) throw lErr;
+
+    allMatches = (liveRows || []).map(row => {
+      const p = row.payload || {};
+      return {
+        matchId: row.match_id,
+        matchDate: p.match_date || '',
+        venueCode: p.venue_code || '',
+        history: (p.history || []).map(b => ({ ...b, facing: cn(b.facing), bowling: cn(b.bowling) })),
+        pairs: p.pairs || [],
+      };
+    }).filter(m => m.history && m.history.length > 0);
+
+    // If URL contains ?player=Name, go straight to that player's wrapped
+    const urlName = new URLSearchParams(window.location.search).get('player');
+    if(urlName){
+      currentPlayer = { player_name: cn(urlName) };
+      buildWrapped();
+      return;
+    }
+
+    // Otherwise show the name picker
+    const names = new Set();
+    allMatches.forEach(m => m.history.forEach(b => {
+      if(b.facing) names.add(b.facing);
+      if(b.bowling) names.add(b.bowling);
+    }));
+    const sorted = [...names].filter(Boolean).sort();
+    const sel = document.getElementById('pick-name');
+    sorted.forEach(n => {
+      const opt = document.createElement('option');
+      opt.value = n; opt.textContent = n;
+      sel.appendChild(opt);
+    });
+    show('screen-pick');
+  } catch(e){
+    document.getElementById('screen-loading').innerHTML = '<div style="color:#ff9e9e;padding:24px;text-align:center">Failed to load data. Please refresh.</div>';
+  }
+}
+
+function doPick(){
+  const name = document.getElementById('pick-name').value;
+  const errEl = document.getElementById('pick-err');
+  if(!name){ errEl.textContent = 'Please pick your name.'; return; }
+  errEl.textContent = '';
+  currentPlayer = { player_name: name };
+  show('screen-loading');
+  buildWrapped();
+}
+
+function doReset(){
+  currentPlayer = null;
+  cards = [];
+  currentCardIndex = 0;
+  document.getElementById('cards-container').innerHTML = '';
+  show('screen-pick');
+}
+
+
+// ── Stats computation ──────────────────────────────────────────────────────────
+function computeStats(playerName){
+  const stats = {
+    // batting
+    batBalls: 0, batRuns: 0, sixes: 0,
+    // bowling
+    bowlBalls: 0, bowlRuns: 0, wickets: 0,
+    // matches
+    matchesInHistory: 0,
+    // h2h
+    vsB: {},  // keyed by bowler: {balls, runs}
+    vsBat: {}, // keyed by batter: {balls, runs, wkts}
+    // pairs
+    bestPairScore: 0, bestPairPartner: '',
+    // all players batting
+    allBat: {}, // name -> {balls, runs}
+    allBowl: {}, // name -> {balls, runs, wkts}
+  };
+
+  for(const m of allMatches){
+    const hist = m.history;
+    const myBalls = hist.filter(b => b.facing === playerName);
+    const myBowlBalls = hist.filter(b => b.bowling === playerName);
+
+    // All-player stats for twins
+    for(const b of hist){
+      if(b.facing && BAT_TYPES.has(b.type)){
+        if(!stats.allBat[b.facing]) stats.allBat[b.facing] = { balls:0, runs:0 };
+        stats.allBat[b.facing].balls++;
+        if(RUN_TYPES.has(b.type)) stats.allBat[b.facing].runs += Math.max(0, batRun(b));
+      }
+      if(b.bowling){
+        if(!stats.allBowl[b.bowling]) stats.allBowl[b.bowling] = { balls:0, runs:0, wkts:0 };
+        stats.allBowl[b.bowling].balls++;
+        stats.allBowl[b.bowling].runs += (b.type !== 'wkt' && b.run > 0) ? b.run : 0;
+        if(b.type === 'wkt' && !(b.isRunout || b.dismissal === 'Run out')) stats.allBowl[b.bowling].wkts++;
+      }
+    }
+
+    if(myBalls.length === 0 && myBowlBalls.length === 0) continue;
+    stats.matchesInHistory++;
+
+    // Batting
+    for(const b of myBalls){
+      if(!BAT_TYPES.has(b.type)) continue;
+      stats.batBalls++;
+      if(RUN_TYPES.has(b.type)){ stats.batRuns += Math.max(0, batRun(b)); }
+      if(isSix(b)) stats.sixes++;
+    }
+
+    // vs bowler h2h — cap at 0 so negative wicket runs don't produce misleading negative SR
+    for(const b of myBalls){
+      if(!BAT_TYPES.has(b.type)) continue;
+      const bowler = b.bowling;
+      if(!bowler) continue;
+      if(!stats.vsB[bowler]) stats.vsB[bowler] = { balls:0, runs:0 };
+      stats.vsB[bowler].balls++;
+      if(RUN_TYPES.has(b.type)) stats.vsB[bowler].runs += Math.max(0, batRun(b));
+    }
+
+    // Bowling — count ALL balls (including wides/nb) to match stats.html formula
+    for(const b of myBowlBalls){
+      stats.bowlBalls++;
+      stats.bowlRuns += (b.type !== 'wkt' && b.run > 0) ? b.run : 0;
+      if(isBowlingWkt(b, playerName)) stats.wickets++;
+
+      // vs batter h2h (for economy and wickets against each batter)
+      const batter = b.facing;
+      if(!batter) continue;
+      if(!stats.vsBat[batter]) stats.vsBat[batter] = { balls:0, runs:0, wkts:0 };
+      stats.vsBat[batter].balls++;
+      stats.vsBat[batter].runs += (b.type !== 'wkt' && b.run > 0) ? b.run : 0;
+      if(isBowlingWkt(b, playerName)) stats.vsBat[batter].wkts++;
+    }
+
+    // Best pair score — pair.bat is the batting score from G.scores
+    if(m.pairs && m.pairs.length){
+      for(const pair of m.pairs){
+        if(!pair) continue;
+        const players = Array.isArray(pair.players) ? pair.players.map(cn) : [];
+        if(players.includes(playerName)){
+          const score = pair.bat != null ? pair.bat : (pair.runs != null ? pair.runs : (pair.score || 0));
+          if(score > stats.bestPairScore){
+            stats.bestPairScore = score;
+            stats.bestPairPartner = players.filter(p => p !== playerName).join(' & ');
+          }
+        }
+      }
+    }
+  }
+
+  stats.strikeRate = stats.batBalls >= 1 ? (stats.batRuns / stats.batBalls) * 100 : null;
+  stats.economy = stats.bowlBalls >= 6 ? (stats.bowlRuns / stats.bowlBalls) * 6 : null;
+
+  return stats;
+}
+
+function findFavBowler(vsB, minBalls=10){
+  let best = null, bestSR = -1;
+  for(const [name, d] of Object.entries(vsB)){
+    if(d.balls < minBalls) continue;
+    const sr = (d.runs / d.balls) * 100;
+    if(sr > bestSR){ bestSR = sr; best = { name, sr }; }
+  }
+  return best;
+}
+function findToughBowler(vsB, minBalls=10){
+  let worst = null, worstSR = Infinity;
+  for(const [name, d] of Object.entries(vsB)){
+    if(d.balls < minBalls) continue;
+    const sr = (d.runs / d.balls) * 100;
+    if(sr < worstSR){ worstSR = sr; worst = { name, sr }; }
+  }
+  return worst;
+}
+function findFavBatter(vsBat, minBalls=6){
+  // best economy (lowest eco conceded = most dominant)
+  let best = null, bestEco = Infinity;
+  for(const [name, d] of Object.entries(vsBat)){
+    if(d.balls < minBalls) continue;
+    const eco = (d.runs / d.balls) * 6;
+    if(eco < bestEco){ bestEco = eco; best = { name, wkts: d.wkts, eco }; }
+  }
+  return best;
+}
+function findToughBatter(vsBat, minBalls=6){
+  // highest economy conceded against
+  let worst = null, worstEco = -1;
+  for(const [name, d] of Object.entries(vsBat)){
+    if(d.balls < minBalls) continue;
+    const eco = (d.runs / d.balls) * 6;
+    if(eco > worstEco){ worstEco = eco; worst = { name, eco }; }
+  }
+  return worst;
+}
+
+function findBattingTwin(allBat, myName, mySR, myBalls, minBalls=50){
+  if(!mySR || myBalls < minBalls) return null;
+  let twin = null, bestDist = Infinity;
+  for(const [name, d] of Object.entries(allBat)){
+    if(name === myName) continue;
+    if(d.balls < minBalls) continue;
+    const theirSR = (d.runs / d.balls) * 100;
+    // Normalised euclidean: SR diff / 50 + balls diff / 100
+    const srDiff = Math.abs(mySR - theirSR) / 50;
+    const ballsDiff = Math.abs(myBalls - d.balls) / 100;
+    const dist = srDiff + ballsDiff;
+    if(dist < bestDist){ bestDist = dist; twin = { name, sr: theirSR, balls: d.balls }; }
+  }
+  return twin;
+}
+
+function findBowlingTwin(allBowl, myName, myEco, myBalls, minBalls=30){
+  if(myEco == null || myBalls < minBalls) return null;
+  const myWktRate = allBowl[myName] ? allBowl[myName].wkts / (allBowl[myName].balls / 6) : 0;
+  let twin = null, bestDist = Infinity;
+  for(const [name, d] of Object.entries(allBowl)){
+    if(name === myName) continue;
+    if(d.balls < minBalls) continue;
+    const theirEco = (d.runs / d.balls) * 6;
+    const theirWktRate = d.wkts / (d.balls / 6);
+    const ecoDiff = Math.abs(myEco - theirEco) / 3;
+    const wktDiff = Math.abs(myWktRate - theirWktRate) / 1;
+    const dist = ecoDiff + wktDiff;
+    if(dist < bestDist){ bestDist = dist; twin = { name, eco: theirEco, balls: d.balls }; }
+  }
+  return twin;
+}
+
+// ── Card builder ───────────────────────────────────────────────────────────────
+function buildWrapped(){
+  const pName = cn(currentPlayer.player_name);
+  const firstName = pName.split(' ')[0];
+  const stats = computeStats(pName);
+
+  const enoughBatting = stats.batBalls >= 20;
+  const enoughBowling = stats.bowlBalls >= 15;
+
+  const favBowler = enoughBatting ? findFavBowler(stats.vsB, 10) : null;
+  const toughBowler = enoughBatting ? findToughBowler(stats.vsB, 10) : null;
+  const favBatter = enoughBowling ? findFavBatter(stats.vsBat, 6) : null;
+  const toughBatter = enoughBowling ? findToughBatter(stats.vsBat, 6) : null;
+  const batTwin = enoughBatting ? findBattingTwin(stats.allBat, pName, stats.strikeRate, stats.batBalls, 50) : null;
+  const bowlTwin = enoughBowling ? findBowlingTwin(stats.allBowl, pName, stats.economy, stats.bowlBalls, 30) : null;
+
+  // Find video clip candidates for background video cards
+  const sixClipUrl = findClip(pName, true);
+  const wicketClipUrl = findClip(pName, false);
+
+  // Store for export
+  window._wrappedStats = { pName, firstName, stats, favBowler, toughBowler, favBatter, toughBatter, batTwin, bowlTwin, enoughBatting, enoughBowling };
+
+  cards = [];
+
+  // 1. Intro
+  cards.push(makeIntroCard(firstName));
+
+  // 2. Matches scored
+  cards.push(makeMatchesCard(stats.matchesInHistory));
+
+  // 4. Best pair
+  cards.push(makePairCard(stats.bestPairScore, stats.bestPairPartner));
+
+  // 5. SR & sixes or not enough data
+  if(enoughBatting){
+    cards.push(makeSRCard(stats.strikeRate, stats.sixes, stats.batRuns, sixClipUrl));
+    // 6. Fav bowler to face
+    if(favBowler) cards.push(makeFavBowlerCard(favBowler));
+    // 7. Tough bowler
+    if(toughBowler) cards.push(makeToughBowlerCard(toughBowler));
+  } else {
+    cards.push(makeNotEnoughBatCard());
+  }
+
+  // 8. Wickets & economy or not enough data
+  if(enoughBowling){
+    cards.push(makeBowlingCard(stats.wickets, stats.economy, wicketClipUrl));
+    // 9. Fav batter to bowl to
+    if(favBatter) cards.push(makeFavBatterCard(favBatter));
+    // 10. Tough batter
+    if(toughBatter) cards.push(makeToughBatterCard(toughBatter));
+  } else {
+    cards.push(makeNotEnoughBowlCard());
+  }
+
+  // 11. Batting twin
+  if(enoughBatting && batTwin){
+    cards.push(makeBatTwinCard(batTwin, stats.strikeRate, firstName));
+  }
+
+  // 12. Bowling twin
+  if(enoughBowling && bowlTwin){
+    cards.push(makeBowlTwinCard(bowlTwin, stats.economy, firstName));
+  } else if(enoughBowling && !bowlTwin){
+    cards.push(makeNoBowlTwinCard(firstName));
+  }
+
+  // 13. Final
+  cards.push(makeFinalCard({ pName, firstName, stats, batTwin, bowlTwin, enoughBatting, enoughBowling }));
+
+  renderCards();
+  show('screen-wrapped');
+  goToCard(0, false);
+}
+
+// ── Card HTML factories ────────────────────────────────────────────────────────
+function bgBalls(){
+  return `<div class="bg-ball" style="width:400px;height:400px;top:-100px;right:-150px;"></div>
+          <div class="bg-ball" style="width:280px;height:280px;bottom:-80px;left:-100px;"></div>
+          <img src="icons/apple-touch-icon.png" alt="" style="position:absolute;top:14px;left:16px;width:34px;height:34px;border-radius:8px;opacity:0.65;pointer-events:none;" onerror="this.style.display='none'">`;
+}
+
+function bgVideo(url){
+  if(!url) return '';
+  const safe = escHtml(url);
+  return `<video class="card-bg-video" src="${safe}" autoplay muted loop playsinline
+    onloadeddata="this.classList.add('loaded')"
+    onerror="this.style.display='none'"></video>
+    <div class="card-bg-overlay"></div>`;
+}
+
+function makeIntroCard(firstName){
+  return `<div class="card-wrap" id="card-0">
+    ${bgBalls()}
+    <div class="logo-wrap">
+      <img src="icons/apple-touch-icon.png" alt="Beardy Cricket">
+    </div>
+    <div class="card-eyebrow">2026 Season</div>
+    <div class="stat-giant-sm" style="font-size:48px;letter-spacing:0;margin-bottom:4px;">Your 2026</div>
+    <div class="card-heading" style="font-size:34px;color:#D4A843;">Beardy Cricket Wrapped</div>
+    <div class="card-sub" style="font-size:17px;margin-top:16px;">Hey <span class="player-highlight">${escHtml(firstName)}</span> — let's relive your season</div>
+    <div class="card-sub" style="margin-top:20px;font-size:13px;opacity:.5;">Tap anywhere to begin</div>
+  </div>`;
+}
+
+function makeSessionsCard(count){
+  return `<div class="card-wrap" id="card-1">
+    ${bgBalls()}
+    <div class="card-eyebrow">Your season</div>
+    <div class="card-heading">You played</div>
+    <div class="stat-giant">${count}</div>
+    <div class="stat-label">sessions in 2026</div>
+    <div class="card-sub" style="margin-top:16px;">${count >= 10 ? 'Seriously committed. We love to see it.' : count >= 5 ? 'A solid season on the pitch.' : count >= 2 ? 'Every session counts.' : 'Your Beardy journey starts here.'}</div>
+  </div>`;
+}
+
+function makeMatchesCard(n){
+  return `<div class="card-wrap" id="card-2">
+    ${bgBalls()}
+    <div class="card-eyebrow">Your season</div>
+    <div class="stat-giant">${n}</div>
+    <div class="stat-label">scored matches</div>
+    <div class="card-sub" style="margin-top:16px;">Every ball since May 2026, crunched just for you.</div>
+  </div>`;
+}
+
+function makePairCard(best, partner){
+  return `<div class="card-wrap" id="card-3">
+    ${bgBalls()}
+    <div class="card-eyebrow">Best partnership</div>
+    <div class="card-heading">Your biggest innings together</div>
+    <div class="stat-giant">${best > 0 ? best : '—'}</div>
+    <div class="stat-label">runs batting together</div>
+    ${best > 0 && partner ? `<div class="score-sub" style="margin-top:8px;font-size:16px;color:rgba(243,235,217,.75);">with <strong>${escHtml(partner)}</strong></div>` : ''}
+    <div class="card-sub" style="margin-top:16px;">${best >= 60 ? 'That\'s a match-winning partnership.' : best >= 40 ? 'A proper partnership.' : best >= 20 ? 'Building nicely together.' : best > 0 ? 'More to come.' : 'No pair data found yet.'}</div>
+  </div>`;
+}
+
+function makeSRCard(sr, sixes, batRuns, sixClipUrl){
+  const srFmt = sr != null ? sr.toFixed(1) : '—';
+  const showRuns = sixes < 2;
+  const secondVal = showRuns ? (batRuns || 0) : sixes;
+  const secondLbl = showRuns ? 'Total Runs' : 'Sixes Hit';
+  return `<div class="card-wrap" id="card-sr">
+    ${bgVideo(sixClipUrl)}${bgBalls()}
+    <div class="card-eyebrow">Batting highlights</div>
+    <div class="card-heading-sm">Your batting in numbers</div>
+    <div class="stat-pair">
+      <div class="stat-box">
+        <div class="stat-box-num">${srFmt}</div>
+        <div class="stat-box-lbl">Strike Rate</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-num">${secondVal}</div>
+        <div class="stat-box-lbl">${secondLbl}</div>
+      </div>
+    </div>
+    <div class="card-sub">${sixes >= 5 ? 'Maximum! You fancy a big one.' : sixes >= 2 ? 'Clearing the boundary more than once.' : sixes === 1 ? 'One for the highlight reel.' : 'All about placement and running.'}</div>
+  </div>`;
+}
+
+function makeFavBowlerCard(b){
+  const srDisplay = Math.max(0, b.sr).toFixed(0);
+  return `<div class="card-wrap" id="card-favbowl">
+    ${bgBalls()}
+    <div class="card-eyebrow">Your favourite feast</div>
+    <div class="card-heading">You loved facing</div>
+    <div class="stat-giant-sm" style="color:#D4A843;font-size:40px;">${escHtml(b.name)}</div>
+    <div class="stat-giant" style="font-size:80px;">${srDisplay}</div>
+    <div class="stat-label">strike rate against them</div>
+    <div class="card-sub" style="margin-top:12px;">You put them to the sword every time.</div>
+  </div>`;
+}
+
+function makeToughBowlerCard(b){
+  const srDisplay = Math.max(0, b.sr).toFixed(0);
+  return `<div class="card-wrap" id="card-toughbowl">
+    ${bgBalls()}
+    <div class="card-eyebrow">Your nemesis</div>
+    <div class="card-heading">You struggled against</div>
+    <div class="stat-giant-sm" style="color:#D4A843;font-size:40px;">${escHtml(b.name)}</div>
+    <div class="stat-giant" style="font-size:80px;">${srDisplay}</div>
+    <div class="stat-label">strike rate against them</div>
+    <div class="card-sub" style="margin-top:12px;">Time to study the footage…</div>
+  </div>`;
+}
+
+function makeNotEnoughBatCard(){
+  return `<div class="card-wrap" id="card-noenoughbat">
+    ${bgBalls()}
+    <div class="card-eyebrow">Batting stats</div>
+    <div class="card-heading">Not enough balls faced yet</div>
+    <div class="info-pill">You need 20+ batting balls to unlock strike rate and head-to-head analysis. Get those innings in next season!</div>
+  </div>`;
+}
+
+function makeBowlingCard(wkts, eco, wicketClipUrl){
+  return `<div class="card-wrap" id="card-bowl">
+    ${bgVideo(wicketClipUrl)}${bgBalls()}
+    <div class="card-eyebrow">Bowling highlights</div>
+    <div class="card-heading-sm">Your bowling in numbers</div>
+    <div class="stat-pair">
+      <div class="stat-box">
+        <div class="stat-box-num">${wkts}</div>
+        <div class="stat-box-lbl">Wickets</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-num">${eco != null ? eco.toFixed(1) : '—'}</div>
+        <div class="stat-box-lbl">Economy</div>
+      </div>
+    </div>
+    <div class="card-sub">${wkts >= 10 ? 'Devastating. The batters fear you.' : wkts >= 5 ? 'A proper wicket-taker.' : wkts >= 2 ? 'Getting breakthroughs when it matters.' : wkts === 1 ? 'One wicket — more coming.' : 'The miserly defender.'}</div>
+  </div>`;
+}
+
+function makeFavBatterCard(b){
+  const ecoFmt = b.eco != null ? b.eco.toFixed(1) : '—';
+  return `<div class="card-wrap" id="card-favbat">
+    ${bgBalls()}
+    <div class="card-eyebrow">Your favourite scalp</div>
+    <div class="card-heading">You loved bowling to</div>
+    <div class="stat-giant-sm" style="color:#D4A843;font-size:40px;">${escHtml(b.name)}</div>
+    <div class="stat-giant" style="font-size:80px;">${ecoFmt}</div>
+    <div class="stat-label">economy rate against them</div>
+    ${b.wkts >= 1 ? `<div class="card-sub" style="margin-top:8px;color:#D4A843;">and took ${b.wkts} wicket${b.wkts>1?'s':''}</div>` : ''}
+    <div class="card-sub" style="margin-top:12px;">They couldn't handle you.</div>
+  </div>`;
+}
+
+function makeToughBatterCard(b){
+  return `<div class="card-wrap" id="card-toughbat">
+    ${bgBalls()}
+    <div class="card-eyebrow">They gave you trouble</div>
+    <div class="card-heading">Your toughest opponent</div>
+    <div class="stat-giant-sm" style="color:#D4A843;font-size:40px;">${escHtml(b.name)}</div>
+    <div class="stat-giant" style="font-size:80px;">${b.eco.toFixed(1)}</div>
+    <div class="stat-label">economy conceded against them</div>
+    <div class="card-sub" style="margin-top:12px;">They had the answers to every question you asked.</div>
+  </div>`;
+}
+
+function makeNotEnoughBowlCard(){
+  return `<div class="card-wrap" id="card-noenoughbowl">
+    ${bgBalls()}
+    <div class="card-eyebrow">Bowling stats</div>
+    <div class="card-heading">Not enough balls bowled yet</div>
+    <div class="info-pill">You need 15+ bowling balls to unlock economy and head-to-head analysis. Bowl a few more overs next season!</div>
+  </div>`;
+}
+
+function makeBatTwinCard(twin, mySR, firstName){
+  return `<div class="card-wrap" id="card-battwin">
+    ${bgBalls()}
+    <div class="card-eyebrow">Your Beardy batting twin</div>
+    <div class="card-heading-sm">You and <span style="color:#D4A843">${escHtml(twin.name)}</span> bat alike</div>
+    <div class="twin-row">
+      <div class="twin-col">
+        <div class="twin-name">${escHtml(firstName)}</div>
+        <div class="twin-sr">SR ${mySR.toFixed(1)}</div>
+      </div>
+      <div class="vs-divider">≈</div>
+      <div class="twin-col">
+        <div class="twin-name">${escHtml(twin.name)}</div>
+        <div class="twin-sr">SR ${twin.sr.toFixed(1)}</div>
+      </div>
+    </div>
+    <div class="card-sub" style="margin-top:16px;">Same tempo, same approach. Cricket soulmates.</div>
+  </div>`;
+}
+
+function makeBowlTwinCard(twin, myEco, firstName){
+  return `<div class="card-wrap" id="card-bowltwin">
+    ${bgBalls()}
+    <div class="card-eyebrow">Your Beardy bowling twin</div>
+    <div class="card-heading-sm">You and <span style="color:#D4A843">${escHtml(twin.name)}</span> bowl alike</div>
+    <div class="twin-row">
+      <div class="twin-col">
+        <div class="twin-name">${escHtml(firstName)}</div>
+        <div class="twin-sr">Econ ${myEco.toFixed(1)}</div>
+      </div>
+      <div class="vs-divider">≈</div>
+      <div class="twin-col">
+        <div class="twin-name">${escHtml(twin.name)}</div>
+        <div class="twin-sr">Econ ${twin.eco.toFixed(1)}</div>
+      </div>
+    </div>
+    <div class="card-sub" style="margin-top:16px;">Same pace, same accuracy. Cricket soulmates.</div>
+  </div>`;
+}
+
+function makeNoBowlTwinCard(firstName){
+  return `<div class="card-wrap" id="card-nobowltwin">
+    ${bgBalls()}
+    <div class="card-eyebrow">Bowling twin</div>
+    <div class="card-heading">One of a kind</div>
+    <div class="card-sub" style="font-size:18px;margin-top:12px;">We couldn't find anyone who bowls quite like you, ${escHtml(firstName)}.</div>
+    <div class="info-pill" style="margin-top:16px;">Not enough data yet to match you with a bowling twin. Keep bowling!</div>
+  </div>`;
+}
+
+function makeFinalCard({ pName, firstName, stats, batTwin, bowlTwin, enoughBatting, enoughBowling }){
+  const srFmt = (enoughBatting && stats.strikeRate != null) ? stats.strikeRate.toFixed(1) : '—';
+  const ecoFmt = (enoughBowling && stats.economy != null) ? stats.economy.toFixed(1) : '—';
+  return `<div class="card-wrap" id="card-final">
+    ${bgBalls()}
+    <div class="card-eyebrow">That's a wrap</div>
+    <div class="card-heading" style="font-size:36px;color:#D4A843;">What a year, ${escHtml(firstName)}!</div>
+    <div class="summary-grid">
+      <div class="summary-cell">
+        <div class="summary-cell-num">${stats.matchesInHistory}</div>
+        <div class="summary-cell-lbl">Matches</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-cell-num">${srFmt}</div>
+        <div class="summary-cell-lbl">Strike Rate</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-cell-num">${stats.wickets}</div>
+        <div class="summary-cell-lbl">Wickets</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-cell-num">${stats.sixes}</div>
+        <div class="summary-cell-lbl">Sixes</div>
+      </div>
+      ${batTwin ? `<div class="summary-cell" style="grid-column:1/3;">
+        <div class="summary-cell-num" style="font-size:18px;">${escHtml(batTwin.name)}</div>
+        <div class="summary-cell-lbl">Batting twin</div>
+      </div>` : ''}
+      ${bowlTwin ? `<div class="summary-cell" style="grid-column:1/3;">
+        <div class="summary-cell-num" style="font-size:18px;">${escHtml(bowlTwin.name)}</div>
+        <div class="summary-cell-lbl">Bowling twin</div>
+      </div>` : ''}
+    </div>
+    <div style="margin-top:16px;background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.35);border-radius:14px;padding:14px 16px;text-align:center;max-width:320px;width:100%">
+      <div style="font-size:12px;font-weight:700;color:#D4A843;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">⭐ Stats for Balls</div>
+      <div style="font-size:13px;color:rgba(243,235,217,.85);line-height:1.45;margin-bottom:10px">Full ball-by-ball stats, video clips &amp; advanced charts — your cricket, in depth.</div>
+      <a href="https://www.beardycricket.com/playing-stats/" target="_blank" rel="noopener" style="display:inline-block;background:#D4A843;color:#1E3A28;font-size:13px;font-weight:700;padding:9px 22px;border-radius:20px;text-decoration:none;">Find out more &amp; sign up →</a>
+    </div>
+    <div class="btn-row">
+      <button class="btn-gold" onclick="saveAsImage()">Save as image</button>
+      ${navigator.share ? `<button class="btn-outline" onclick="shareWrapped()">Share</button>` : ''}
+    </div>
+  </div>`;
+}
+
+// ── Render & navigation ────────────────────────────────────────────────────────
+function renderCards(){
+  const container = document.getElementById('cards-container');
+  container.innerHTML = cards.map((html, i) => html).join('');
+  // All start inactive
+  container.querySelectorAll('.card-wrap').forEach(c => c.classList.add('inactive'));
+}
+
+function goToCard(index, animate=true){
+  if(isTransitioning) return;
+  if(index < 0 || index >= cards.length) return;
+
+  const all = document.querySelectorAll('.card-wrap');
+  const current = all[currentCardIndex];
+  const next = all[index];
+  if(!next) return;
+
+  if(animate){
+    isTransitioning = true;
+    if(current){
+      current.classList.remove('active');
+      current.classList.add('inactive');
+    }
+    setTimeout(() => {
+      next.classList.remove('inactive');
+      next.classList.add('active');
+      isTransitioning = false;
+    }, 150);
+  } else {
+    if(current){
+      current.classList.remove('active');
+      current.classList.add('inactive');
+    }
+    next.classList.remove('inactive');
+    next.classList.add('active');
+  }
+
+  currentCardIndex = index;
+  updateProgress();
+
+  // Hide nav hint after first advance
+  if(index > 0) document.getElementById('nav-hint').style.display = 'none';
+}
+
+function advance(){
+  if(currentCardIndex < cards.length - 1){
+    goToCard(currentCardIndex + 1);
+  }
+}
+
+function updateProgress(){
+  const pct = cards.length > 1 ? (currentCardIndex / (cards.length - 1)) * 100 : 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ── Event listeners ───────────────────────────────────────────────────────────
+document.getElementById('screen-wrapped').addEventListener('click', function(e){
+  // Don't advance if clicking a button inside a card
+  if(e.target.closest('button')) return;
+  advance();
+});
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'ArrowRight' || e.key === ' ') advance();
+  if(e.key === 'ArrowLeft' && currentCardIndex > 0) goToCard(currentCardIndex - 1);
+});
+
+document.getElementById('screen-wrapped').addEventListener('touchstart', function(e){
+  touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+
+document.getElementById('screen-wrapped').addEventListener('touchend', function(e){
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  if(dx < -40) advance(); // swipe left = next
+  if(dx > 40 && currentCardIndex > 0) goToCard(currentCardIndex - 1); // swipe right = prev
+}, { passive: true });
+
+// ── Image generation ───────────────────────────────────────────────────────────
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+function buildCanvas(){
+  const W = window._wrappedStats;
+  const SIZE = 1080;
+  const canvas = document.getElementById('export-canvas');
+  canvas.width = SIZE; canvas.height = SIZE;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#1E5C34';
+  ctx.fillRect(0, 0, SIZE, SIZE);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  ctx.beginPath(); ctx.arc(SIZE+100, -100, 500, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-100, SIZE+100, 400, 0, Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = '#D4A843';
+  ctx.fillRect(0, 0, SIZE, 8);
+
+  ctx.fillStyle = '#D4A843';
+  ctx.font = 'bold 56px -apple-system, Helvetica Neue, Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('Beardy Cricket Wrapped 2026', SIZE/2, 120);
+
+  ctx.fillStyle = '#F3EBD9';
+  ctx.font = 'bold 72px -apple-system, Helvetica Neue, Arial';
+  ctx.fillText(W.firstName, SIZE/2, 220);
+
+  const statItems = [
+    { label: 'Matches', value: String(W.stats.matchesInHistory) },
+    { label: 'Strike Rate', value: (W.enoughBatting && W.stats.strikeRate != null) ? W.stats.strikeRate.toFixed(1) : '—' },
+    { label: 'Wickets', value: String(W.stats.wickets) },
+    { label: 'Sixes', value: String(W.stats.sixes) },
+    { label: 'Economy', value: (W.enoughBowling && W.stats.economy != null) ? W.stats.economy.toFixed(1) : '—' },
+    { label: 'Best Partnership', value: W.stats.bestPairScore > 0 ? String(W.stats.bestPairScore) : '—' },
+  ];
+
+  const cols = 3, rows = 2;
+  const boxW = 290, boxH = 200;
+  const startX = (SIZE - cols * boxW - (cols-1)*20) / 2;
+  const startY = 290;
+
+  statItems.forEach((s, i) => {
+    const col = i % cols, row = Math.floor(i / cols);
+    const x = startX + col * (boxW + 20), y = startY + row * (boxH + 20);
+    ctx.fillStyle = 'rgba(255,255,255,0.08)';
+    roundRect(ctx, x, y, boxW, boxH, 20); ctx.fill();
+    ctx.fillStyle = '#D4A843';
+    ctx.font = 'bold 72px -apple-system, Helvetica Neue, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(s.value, x + boxW/2, y + 100);
+    ctx.fillStyle = 'rgba(243,235,217,0.55)';
+    ctx.font = '600 22px -apple-system, Helvetica Neue, Arial';
+    ctx.fillText(s.label.toUpperCase(), x + boxW/2, y + 148);
+  });
+
+  let twinY = startY + rows*(boxH+20) + 40;
+  if(W.batTwin){
+    ctx.fillStyle = '#F3EBD9';
+    ctx.font = '600 30px -apple-system, Helvetica Neue, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Batting twin: ${W.batTwin.name} (SR ${W.batTwin.sr.toFixed(1)})`, SIZE/2, twinY);
+    twinY += 50;
+  }
+  if(W.bowlTwin){
+    ctx.fillStyle = '#F3EBD9';
+    ctx.font = '600 30px -apple-system, Helvetica Neue, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Bowling twin: ${W.bowlTwin.name} (Econ ${W.bowlTwin.eco.toFixed(1)})`, SIZE/2, twinY);
+    twinY += 50;
+  }
+
+  ctx.fillStyle = 'rgba(243,235,217,0.35)';
+  ctx.font = '500 26px -apple-system, Helvetica Neue, Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('scorer.beardycricket.com/wrapped.html', SIZE/2, SIZE - 30);
+
+  ctx.fillStyle = '#D4A843';
+  ctx.fillRect(0, SIZE-6, SIZE, 6);
+
+  return canvas;
+}
+
+async function saveAsImage(){
+  const W = window._wrappedStats;
+  const canvas = buildCanvas();
+  const link = document.createElement('a');
+  link.download = `beardy-wrapped-2026-${W.firstName.toLowerCase()}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+async function shareWrapped(){
+  if(!navigator.share) return;
+  const W = window._wrappedStats;
+  try{
+    const canvas = buildCanvas();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    const file = new File([blob], `beardy-wrapped-2026-${W.firstName.toLowerCase()}.png`, { type: 'image/png' });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({ files: [file], title: 'Beardy Cricket Wrapped 2026' });
+    } else {
+      // Fallback: share text summary if image sharing not supported
+      const sr = (W.enoughBatting && W.stats.strikeRate != null) ? W.stats.strikeRate.toFixed(1) : '—';
+      const eco = (W.enoughBowling && W.stats.economy != null) ? W.stats.economy.toFixed(1) : '—';
+      await navigator.share({
+        title: 'Beardy Cricket Wrapped 2026',
+        text: `My 2026 Beardy Cricket season: ${W.stats.matchesInHistory} matches · SR ${sr} · ${W.stats.wickets} wickets · Econ ${eco} 🏏`,
+      });
+    }
+  } catch(e){ /* cancelled */ }
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
