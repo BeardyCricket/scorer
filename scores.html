@@ -326,7 +326,7 @@ function render(payload){
   const ms=payload.match_stats||null;
 
   // Apply 5-ball over adjustment if needed (×1.2 on runs scored in 5-ball overs)
-  const _fiveBallStart=payload.fiveBallStartOver??-1;
+  const _fiveBallStart=payload.game_state?.fiveBallStartOver??-1;
   if(_fiveBallStart>0){
     const _a=pairs.map(()=>({bat6:0,bat5:0,bowl6:0,bowl5:0}));
     const _isFive=oi=>oi>=_fiveBallStart;

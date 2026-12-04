@@ -2276,7 +2276,7 @@ async function adminSendSummary(){
 
     // Apply 5-ball over adjustment to pair totals if needed
     const _pl=matchRow.payload;
-    const _fbs=_pl?.fiveBallStartOver??-1;
+    const _fbs=_pl?.game_state?.fiveBallStartOver??-1;
     if(_fbs>0){
       const _hist=_pl?.history||[];
       const _isFv=oi=>oi>=_fbs;

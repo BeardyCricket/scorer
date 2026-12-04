@@ -1027,7 +1027,7 @@ async function fetchAllData(){
       pairTotals:(()=>{
         const pl=r.payload;
         const src=pl.pairs?.length?pl.pairs:pl.game_state?.pairs?.length?pl.game_state.pairs:pl.match_stats?.pairs||[];
-        const f=pl.fiveBallStartOver??-1;
+        const f=pl.game_state?.fiveBallStartOver??-1;
         if(f>0){
           const a=src.map(()=>({s:0,f:0}));
           const isFv=oi=>oi>=f;
