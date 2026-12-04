@@ -325,6 +325,16 @@ function render(payload){
   const figures=payload.bowling_figures||[];
   const ms=payload.match_stats||null;
 
+  // Apply 5-ball over adjustment if needed (×1.2 on runs scored in 5-ball overs)
+  const _fiveBallStart=payload.fiveBallStartOver??-1;
+  if(_fiveBallStart>0){
+    const _a=pairs.map(()=>({bat6:0,bat5:0,bowl6:0,bowl5:0}));
+    const _isFive=oi=>oi>=_fiveBallStart;
+    (payload.history||[]).forEach(b=>{const pi=b.batPair;if(pi!=null&&_a[pi]){if(_isFive(b.over))_a[pi].bat5+=(b.run||0);else _a[pi].bat6+=(b.run||0);}});
+    (payload.history||[]).filter(b=>b.type==='wkt'&&!b.noBonus&&!b.isRunout).forEach(b=>{const pi=b.bowlPair;if(pi!=null&&_a[pi]){if(_isFive(b.over))_a[pi].bowl5+=2;else _a[pi].bowl6+=2;}});
+    pairs.forEach((p,i)=>{if(!_a[i])return;p.bat=Math.round((_a[i].bat6+_a[i].bat5*1.2)*10)/10;p.bowl=Math.round((_a[i].bowl6+_a[i].bowl5*1.2)*10)/10;p.total=Math.round((p.bat+p.bowl)*10)/10;});
+  }
+
   // Always recompute players_bat and players_bowl from history so the correct
   // rules (nb batter runs = b.run minus 2-run penalty; no byes/lb/wides to batter)
   // are applied regardless of what was stored in the payload.

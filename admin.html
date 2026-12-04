@@ -2274,6 +2274,18 @@ async function adminSendSummary(){
     const ms=matchRow?.payload?.match_stats;
     if(!ms?.pairs?.length){statusEl.style.color='var(--red)';statusEl.textContent='No match_stats in payload — match may not have been finalised.';return;}
 
+    // Apply 5-ball over adjustment to pair totals if needed
+    const _pl=matchRow.payload;
+    const _fbs=_pl?.fiveBallStartOver??-1;
+    if(_fbs>0){
+      const _hist=_pl?.history||[];
+      const _isFv=oi=>oi>=_fbs;
+      const _a=ms.pairs.map(()=>({s:0,f:0}));
+      _hist.forEach(b=>{const pi=b.batPair;if(pi!=null&&_a[pi]){if(_isFv(b.over))_a[pi].f+=(b.run||0);else _a[pi].s+=(b.run||0);}});
+      _hist.filter(b=>b.type==='wkt'&&!b.noBonus&&!b.isRunout).forEach(b=>{const pi=b.bowlPair;if(pi!=null&&_a[pi]){if(_isFv(b.over))_a[pi].f+=2;else _a[pi].s+=2;}});
+      ms.pairs.forEach((p,i)=>{if(_a[i])p.total=Math.round((_a[i].s+_a[i].f*1.2)*10)/10;});
+    }
+
     // venue_code stored in payload from index.html; fall back to match_signups lookup
     let venueCode=matchRow.payload?.venue_code||matchRow.payload?.game_state?.venueCode||'';
     if(!venueCode){

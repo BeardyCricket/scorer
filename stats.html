@@ -1027,6 +1027,14 @@ async function fetchAllData(){
       pairTotals:(()=>{
         const pl=r.payload;
         const src=pl.pairs?.length?pl.pairs:pl.game_state?.pairs?.length?pl.game_state.pairs:pl.match_stats?.pairs||[];
+        const f=pl.fiveBallStartOver??-1;
+        if(f>0){
+          const a=src.map(()=>({s:0,f:0}));
+          const isFv=oi=>oi>=f;
+          (pl.history||[]).forEach(b=>{const pi=b.batPair;if(pi!=null&&a[pi]){if(isFv(b.over))a[pi].f+=(b.run||0);else a[pi].s+=(b.run||0);}});
+          (pl.history||[]).filter(b=>b.type==='wkt'&&!b.noBonus&&!b.isRunout).forEach(b=>{const pi=b.bowlPair;if(pi!=null&&a[pi]){if(isFv(b.over))a[pi].f+=2;else a[pi].s+=2;}});
+          return a.map(x=>Math.round((x.s+x.f*1.2)*10)/10);
+        }
         return src.map(p=>typeof p.total==='number'?p.total:null);
       })(),
       pairBowl:(()=>{
