@@ -161,6 +161,7 @@ html,body{background:var(--bg);font-family:-apple-system,'SF Pro Text','Helvetic
 .lb-val{font-size:13px;font-weight:600;color:var(--navy);margin-left:8px;white-space:nowrap}
 .lb-sub{font-size:10px;color:var(--muted);margin-top:1px}
 .lb-min-note{font-size:10px;color:var(--muted);text-align:center;margin-top:8px;padding-top:6px;border-top:1px solid var(--border)}
+.lb-you-sep{border-top:2px dashed var(--border);margin:6px 0 2px}
 
 /* Upgrade / freemium */
 .upgrade-card{background:#f7f8fb;border:1.5px dashed #c4c8d8;border-radius:12px;padding:22px 16px;text-align:center;margin-top:12px}
@@ -707,7 +708,7 @@ function generateChallengeOptions(matchDate,venueCode){
       const diff=Math.abs(myAvg-oa)/(Math.max(myAvg,oa,0.1));
       if(diff<bestDiff){bestDiff=diff;best={name:opp,avg:oa};}
     }
-    if(best)options.push({type,...cfg,myAvg,oppName:best.name,oppAvg:best.avg,matchQuality:bestDiff,myIsNew});
+    if(best){const oppIsNew=!allMatches.some(m=>m.history.some(b=>b.facing===best.name||b.bowling===best.name));options.push({type,...cfg,myAvg,oppName:best.name,oppAvg:best.avg,matchQuality:bestDiff,myIsNew,oppIsNew});}
   }
   const sorted=options.sort((a,b)=>a.matchQuality-b.matchQuality);
   // Pick top 3 preferring a different opponent each time
@@ -1271,7 +1272,7 @@ function renderUpcomingSessions(){
               <span class="chal-type-lbl">${escHtml(opt.label)}</span>
               <span class="chal-vs">vs ${escHtml(opt.oppName)}</span>
             </div>
-            <div class="chal-avgs">${opt.myIsNew?'First match — based on group averages':'You avg '+chalFmtAvg(opt.myAvg,opt.type)+' · '+escHtml(opt.oppName)+' avg '+chalFmtAvg(opt.oppAvg,opt.type)}</div>
+            <div class="chal-avgs">${(opt.myIsNew?'You: debut match':'You avg '+chalFmtAvg(opt.myAvg,opt.type))+' · '+(opt.oppIsNew?escHtml(opt.oppName)+': debut match':escHtml(opt.oppName)+' avg '+chalFmtAvg(opt.oppAvg,opt.type))}</div>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
               <span class="chal-err" style="font-size:11px;color:var(--red)"></span>
               <button class="chal-accept-btn" onclick="acceptChallenge('${s.match_date}','${escHtml(code)}','${opt.type}','${escHtml(opt.oppName)}',this)">Accept</button>
@@ -2453,7 +2454,7 @@ function renderLeaderboards(pn,ms,prem){
   const topPairAvgs=Object.entries(pAvgMap)
     .filter(([,scores])=>scores.length>=MIN)
     .map(([name,scores])=>({name,avg:scores.reduce((s,x)=>s+x,0)/scores.length,count:scores.length}))
-    .sort((a,b)=>b.avg-a.avg).slice(0,5);
+    .sort((a,b)=>b.avg-a.avg);
 
   // Finish positions per player
   const pFin={};
@@ -2474,7 +2475,7 @@ function renderLeaderboards(pn,ms,prem){
   const topFirst=Object.entries(pFin)
     .filter(([,f])=>f.played>=MIN)
     .sort((a,b)=>b[1].w-a[1].w||b[1].p2-a[1].p2||b[1].p3-a[1].p3)
-    .slice(0,5).map(([name,f])=>({name,...f}));
+    .map(([name,f])=>({name,...f}));
 
   // Individual batting
   const bRuns={},bBalls={},bWkts={},bM={};
@@ -2495,15 +2496,14 @@ function renderLeaderboards(pn,ms,prem){
   }
   const topRuns=Object.entries(bRuns)
     .sort((a,b)=>b[1]-a[1]||bM[a[0]]-bM[b[0]])
-    .slice(0,5).map(([name,runs])=>({name,runs,matches:bM[name]}));
+    .map(([name,runs])=>({name,runs,matches:bM[name]}));
   const topSR=Object.entries(bRuns).filter(([n])=>bM[n]>=MIN&&bBalls[n]>0)
     .map(([name,runs])=>({name,sr:(runs/bBalls[name])*100,matches:bM[name]}))
-    .sort((a,b)=>b.sr-a.sr).slice(0,5);
+    .sort((a,b)=>b.sr-a.sr);
   // Balls per wicket lost — treat 0 wkts as 1 for ranking; higher is better
   const topBpW=Object.entries(bBalls).filter(([n])=>bM[n]>=MIN&&bBalls[n]>0)
     .map(([name,balls])=>({name,bpw:balls/(bWkts[name]||1),total:bWkts[name],matches:bM[name],noWkts:bWkts[name]===0}))
-    .sort((a,b)=>b.bpw-a.bpw)
-    .slice(0,5);
+    .sort((a,b)=>b.bpw-a.bpw);
 
   // Individual bowling
   const blR={},blB={},blW={},blM={};
@@ -2524,21 +2524,28 @@ function renderLeaderboards(pn,ms,prem){
   }
   const topWkts=Object.entries(blW)
     .sort((a,b)=>b[1]-a[1]||blM[b[0]]-blM[a[0]])
-    .slice(0,5).map(([name,wkts])=>({name,wkts,matches:blM[name]}));
+    .map(([name,wkts])=>({name,wkts,matches:blM[name]}));
   const topEco=Object.entries(blB).filter(([n])=>blM[n]>=MIN&&blB[n]>0)
     .map(([name,balls])=>({name,eco:(blR[name]/balls)*6,matches:blM[name]}))
-    .sort((a,b)=>a.eco-b.eco||b.matches-a.matches).slice(0,5);
+    .sort((a,b)=>a.eco-b.eco||b.matches-a.matches);
   const topWpm=Object.entries(blW).filter(([n])=>blM[n]>=MIN)
     .map(([name,wkts])=>({name,wpm:wkts/blM[name],total:wkts,matches:blM[name]}))
-    .sort((a,b)=>b.wpm-a.wpm||b.matches-a.matches).slice(0,5);
+    .sort((a,b)=>b.wpm-a.wpm||b.matches-a.matches);
 
   // Render helpers
   const rb=i=>{const c=i===0?'lb-rank-1':i===1?'lb-rank-2':i===2?'lb-rank-3':'lb-rank-n';return`<div class="lb-rank ${c}">${i+1}</div>`;};
   const row=(i,label,isYou,val,sub='')=>`<div class="lb-row">${rb(i)}<div style="flex:1"><div class="lb-name${isYou?' you':''}">${escHtml(label)}${isYou?'<span class="lb-you">you</span>':''}</div>${sub?`<div class="lb-sub">${escHtml(sub)}</div>`:''}</div><div class="lb-val">${val}</div></div>`;
   const noData=`<div style="text-align:center;padding:12px;color:var(--muted);font-size:12px">No data yet</div>`;
   const minNote=`<div class="lb-min-note">Min ${MIN} matches required</div>`;
+  const renderLb=(arr,isYouFn,valFn,subFn,withMinNote)=>{
+    if(!arr.length)return noData+(withMinNote?minNote:'');
+    const youIdx=arr.findIndex(p=>isYouFn(p));
+    let html=arr.slice(0,5).map((p,i)=>row(i,p.name||p.label,isYouFn(p),valFn(p),subFn?subFn(p):'')).join('');
+    if(youIdx>=5)html+='<div class="lb-you-sep"></div>'+row(youIdx,arr[youIdx].name||arr[youIdx].label,true,valFn(arr[youIdx]),subFn?subFn(arr[youIdx]):'');
+    return html+(withMinNote?minNote:'');
+  };
 
-  const gbHtml=(topFirst.map((p,i)=>row(i,p.name,p.name===pn,String(p.w)+' wins','2nd: '+p.p2+' · 3rd: '+p.p3+' · played: '+p.played)).join('')||noData)+minNote;
+  const gbHtml=renderLb(topFirst,p=>p.name===pn,p=>String(p.w)+' wins',p=>'2nd: '+p.p2+' · 3rd: '+p.p3+' · played: '+p.played,true);
 
   if(!prem){
     const fakeLbRows=names=>names.map((n,i)=>{const rc=i===0?'lb-rank-1':i===1?'lb-rank-2':i===2?'lb-rank-3':'lb-rank-n';return`<div class="lb-row"><div class="lb-rank ${rc}">${i+1}</div><div style="flex:1"><div class="lb-name">${n}</div></div><div class="lb-val">—</div></div>`;}).join('');
@@ -2595,30 +2602,30 @@ function renderLeaderboards(pn,ms,prem){
   }
 
   document.getElementById('lb-pair-scores').innerHTML=
-    pairScores.slice(0,5).map((p,i)=>row(i,p.label,p.players.includes(pn),String(p.runs),fmtD(p.date)+' · '+ordinal(p.pos))).join('')||noData;
+    renderLb(pairScores,p=>p.players.includes(pn),p=>String(p.runs),p=>fmtD(p.date)+' · '+ordinal(p.pos));
 
   document.getElementById('lb-pair-avgs').innerHTML=
-    (topPairAvgs.map((p,i)=>row(i,p.name,p.name===pn,f1(p.avg),p.count+' matches')).join('')||noData)+minNote;
+    renderLb(topPairAvgs,p=>p.name===pn,p=>f1(p.avg),p=>p.count+' matches',true);
 
   document.getElementById('lb-first-place').innerHTML=gbHtml;
 
   document.getElementById('lb-bat-runs').innerHTML=
-    topRuns.map((p,i)=>row(i,p.name,p.name===pn,String(p.runs),p.matches+' matches')).join('')||noData;
+    renderLb(topRuns,p=>p.name===pn,p=>String(p.runs),p=>p.matches+' matches');
 
   document.getElementById('lb-bat-sr').innerHTML=
-    (topSR.map((p,i)=>row(i,p.name,p.name===pn,f1(p.sr),p.matches+' matches')).join('')||noData)+minNote;
+    renderLb(topSR,p=>p.name===pn,p=>f1(p.sr),p=>p.matches+' matches',true);
 
   document.getElementById('lb-bat-wkts').innerHTML=
-    (topBpW.map((p,i)=>row(i,p.name,p.name===pn,f1(p.bpw),(p.noWkts?'0 wkts in this period – counted as 1':p.total+' wkt'+(p.total!==1?'s':''))+' · '+p.matches+' matches')).join('')||noData)+minNote;
+    renderLb(topBpW,p=>p.name===pn,p=>f1(p.bpw),p=>(p.noWkts?'0 wkts in this period – counted as 1':p.total+' wkt'+(p.total!==1?'s':''))+' · '+p.matches+' matches',true);
 
   document.getElementById('lb-bowl-wkts').innerHTML=
-    topWkts.map((p,i)=>row(i,p.name,p.name===pn,String(p.wkts),p.matches+' matches')).join('')||noData;
+    renderLb(topWkts,p=>p.name===pn,p=>String(p.wkts),p=>p.matches+' matches');
 
   document.getElementById('lb-bowl-eco').innerHTML=
-    (topEco.map((p,i)=>row(i,p.name,p.name===pn,f1(p.eco),p.matches+' matches')).join('')||noData)+minNote;
+    renderLb(topEco,p=>p.name===pn,p=>f1(p.eco),p=>p.matches+' matches',true);
 
   document.getElementById('lb-bowl-wpm').innerHTML=
-    (topWpm.map((p,i)=>row(i,p.name,p.name===pn,p.wpm.toFixed(2),p.total+' total · '+p.matches+' matches')).join('')||noData)+minNote;
+    renderLb(topWpm,p=>p.name===pn,p=>p.wpm.toFixed(2),p=>p.total+' total · '+p.matches+' matches',true);
 }
 
 // ── Upgrade card helper ───────────────────────────────────

@@ -185,6 +185,7 @@ html,body{background:var(--bg);font-family:-apple-system,'SF Pro Text','Helvetic
     <button class="tab-btn" id="tb-players" onclick="switchTab('players')">Players</button>
     <button class="tab-btn" id="tb-sessions" onclick="switchTab('sessions')">Sessions</button>
     <button class="tab-btn" id="tb-history" onclick="switchTab('history')">History</button>
+    <button class="tab-btn" id="tb-rankings" onclick="switchTab('rankings');loadRankings()">Rankings</button>
   </div>
 
   <div class="wrap">
@@ -353,6 +354,79 @@ html,body{background:var(--bg);font-family:-apple-system,'SF Pro Text','Helvetic
     <!-- ═══ SESSIONS TAB ═══ -->
     <div class="tab-panel" id="tab-sessions">
 
+      <!-- ── Add a Term ───────────────────────────────────────── -->
+      <div class="card">
+        <div class="card-title">📅 Add a Term</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Creates sessions in Supabase and generates the SumUp product names for you to paste in. Run this at the start of each term.</p>
+
+        <div class="form-row" style="margin-bottom:10px">
+          <div class="form-group" style="max-width:160px">
+            <label class="lbl">Venue</label>
+            <select class="form-inp" id="term-venue" onchange="termOnVenueChange()">
+              <option value="TD">TD — Thames Ditton</option>
+              <option value="WM">WM — Wimbledon</option>
+              <option value="KN">KN — Kingston</option>
+              <option value="SU">SU — Sunbury</option>
+            </select>
+          </div>
+          <div class="form-group" style="max-width:100px">
+            <label class="lbl">Start time</label>
+            <input class="form-inp" id="term-start" type="time" value="17:50">
+          </div>
+          <div class="form-group" style="max-width:100px">
+            <label class="lbl">End time</label>
+            <input class="form-inp" id="term-end" type="time" value="19:00">
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom:10px">
+          <div class="form-group" style="max-width:110px">
+            <label class="lbl">Price (£)</label>
+            <input class="form-inp" id="term-price" type="number" step="0.01" min="0" value="9.75">
+          </div>
+          <div class="form-group" style="max-width:100px">
+            <label class="lbl">Capacity</label>
+            <input class="form-inp" id="term-capacity" type="number" min="1" max="30" value="12">
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom:10px">
+          <div class="form-group">
+            <label class="lbl">Term start date</label>
+            <input class="form-inp" id="term-date-from" type="date">
+          </div>
+          <div class="form-group">
+            <label class="lbl">Term end date</label>
+            <input class="form-inp" id="term-date-to" type="date">
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px">
+          <label class="lbl" style="margin-bottom:4px;display:block">First session number <span style="font-weight:400;text-transform:none;font-size:10px">(auto-detected from DB; override if needed)</span></label>
+          <input class="form-inp" id="term-start-num" type="number" min="1" value="1" style="width:100px">
+        </div>
+
+        <div style="margin-bottom:10px">
+          <label class="lbl" style="margin-bottom:4px;display:block">Venue label in product name</label>
+          <input class="form-inp" id="term-venue-label" type="text" value="Esher college - Thames Ditton" placeholder="e.g. Esher college - Thames Ditton">
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">Appears inside the brackets of each product name. Must match exactly what you type in SumUp.</div>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <label class="lbl" style="margin-bottom:4px;display:block">Dates to skip (one per line, YYYY-MM-DD)</label>
+          <textarea class="bulk-ta" id="term-skip" rows="3" placeholder="2026-02-20&#10;2026-02-27&#10;(half term, bank holidays, etc.)"></textarea>
+        </div>
+
+        <button class="btn-add" onclick="termPreview()" id="term-preview-btn">Preview sessions</button>
+
+        <div id="term-preview" style="margin-top:14px"></div>
+
+        <div style="margin-top:12px;display:flex;align-items:center;gap:10px">
+          <button class="btn-add" onclick="termCreate()" id="term-create-btn" disabled style="background:var(--navy)">Create sessions in Supabase</button>
+        </div>
+        <div id="term-create-status" style="font-size:12px;margin-top:10px"></div>
+      </div>
+
       <div class="card">
         <div class="card-title">📨 Send Challenge Emails (late signups)</div>
         <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Re-runs today's challenge email for anyone who signed up after the 8am send. Already-emailed players are skipped automatically.</p>
@@ -505,6 +579,14 @@ html,body{background:var(--bg);font-family:-apple-system,'SF Pro Text','Helvetic
 
     </div><!-- /tab-history -->
 
+    <div class="tab-panel" id="tab-rankings">
+      <div class="card">
+        <div class="card-title">Player Rankings</div>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 12px">Ranked by net contribution score (adjusted batting minus adjusted bowling). Used to seed players in the roster. Positive = stronger batter relative to bowler; negative = stronger bowler.</p>
+        <div id="rankings-list" style="font-size:13px;color:var(--muted)">Click Rankings tab to load.</div>
+      </div>
+    </div><!-- /tab-rankings -->
+
   </div>
 </div>
 
@@ -547,10 +629,53 @@ function toast(msg,ms=2500){
 
 // ── Tab navigation ────────────────────────────────────────────────────────────
 function switchTab(tab){
-  ['signups','players','sessions','history'].forEach(t=>{
+  ['signups','players','sessions','history','rankings'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('tab-active',t===tab);
     document.getElementById('tb-'+t).classList.toggle('tab-active',t===tab);
   });
+}
+
+let _rankingsLoaded=false;
+async function loadRankings(){
+  if(_rankingsLoaded)return;
+  _rankingsLoaded=true;
+  const el=document.getElementById('rankings-list');
+  el.textContent='Loading…';
+  const{data:liveRows}=await db.from('live_scores').select('match_id,payload').not('match_id','like','beardy-test-%').eq('payload->>status','finished');
+  const history=(liveRows||[]).flatMap(r=>r.payload?.history||[]);
+  const BAT_TYPES=new Set(['normal','wkt','bye','lb','nb']);
+  const RUN_TYPES=new Set(['normal','wkt','nb']);
+  const raw={};
+  const ens=n=>{if(!raw[n])raw[n]={bb:0,br:0,lb:0,lr:0,fb:{},bt:{}};};
+  history.forEach(b=>{
+    const btr=b.facing,bwr=b.bowling;
+    if(btr){ens(btr);if(BAT_TYPES.has(b.type))raw[btr].bb++;if(bwr)raw[btr].fb[bwr]=(raw[btr].fb[bwr]||0)+1;const br=b.type==='nb'?Math.max(0,b.run-2):b.run;if(RUN_TYPES.has(b.type)&&br>0)raw[btr].br+=br;}
+    if(bwr){ens(bwr);raw[bwr].lb++;if(b.type!=='wkt'&&b.run>0)raw[bwr].lr+=b.run;if(btr)raw[bwr].bt[btr]=(raw[bwr].bt[btr]||0)+1;}
+  });
+  const pl={};
+  Object.entries(raw).forEach(([n,r])=>{pl[n]={...r,raw_bat:r.bb>0?(r.br/r.bb)*100:0,raw_bowl:r.lb>0?(r.lr/r.lb)*100:0};});
+  const bats=Object.values(pl).filter(p=>p.bb>0),bowls=Object.values(pl).filter(p=>p.lb>0);
+  const lg_bat=bats.length?bats.reduce((s,p)=>s+p.raw_bat,0)/bats.length:50;
+  const lg_bowl=bowls.length?bowls.reduce((s,p)=>s+p.raw_bowl,0)/bowls.length:50;
+  Object.entries(pl).forEach(([,p])=>{
+    let ws=0,wb=0;Object.entries(p.fb).forEach(([bn,b])=>{ws+=(pl[bn]?.raw_bowl??lg_bowl)*b;wb+=b;});p.opp_bowl=wb>0?ws/wb:lg_bowl;
+    ws=0;wb=0;Object.entries(p.bt).forEach(([bn,b])=>{ws+=(pl[bn]?.raw_bat??lg_bat)*b;wb+=b;});p.opp_bat=wb>0?ws/wb:lg_bat;
+    p.adj_bat=p.opp_bowl>0?p.raw_bat*(lg_bowl/p.opp_bowl):p.raw_bat;
+    p.adj_bowl=p.opp_bat>0?p.raw_bowl*(lg_bat/p.opp_bat):p.raw_bowl;
+    p.net=p.adj_bat-p.adj_bowl;
+  });
+  const ranked=Object.entries(pl).filter(([,p])=>p.bb>=12).map(([name,p])=>({name,net:p.net,adj_bat:p.adj_bat,adj_bowl:p.adj_bowl})).sort((a,b)=>b.net-a.net);
+  if(!ranked.length){el.textContent='No data';return;}
+  el.innerHTML=ranked.map((p,i)=>{
+    const cls=i===0?'#F59E0B':i===1?'#9CA3AF':i===2?'#CD7F32':'#D1D5DB';
+    const netStr=(p.net>=0?'+':'')+p.net.toFixed(1);
+    const seed=p.net>0?'Seed 1':p.net<0?'Seed 3':'Seed 2';
+    return`<div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="width:24px;height:24px;border-radius:50%;background:${cls};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;margin-right:10px;flex-shrink:0">${i+1}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--navy)">${p.name}</div><div style="font-size:11px;color:var(--muted)">${p.adj_bat.toFixed(1)} bat · ${p.adj_bowl.toFixed(1)} bowl · <strong>${seed}</strong></div></div>
+      <div style="font-size:13px;font-weight:700;color:${p.net>=0?'#166534':'#991B1B'}">${netStr}</div>
+    </div>`;
+  }).join('');
 }
 
 async function fetchLoginStats(){
@@ -2093,8 +2218,9 @@ async function adminPreviewWrapped(){
     const json=await res.json().catch(()=>({}));
     if(json.ok && json.recipients){
       const list=json.recipients.map(r=>`${r.name} (${r.matches} matches) — ${r.email}`).join('\n');
+      const debug=json.debug?`\n\nDEBUG: ${JSON.stringify(json.debug,null,2)}`:'';
       statusEl.style.color='var(--muted)';
-      statusEl.innerHTML=`<strong>${json.recipients.length} recipients:</strong><pre style="font-size:12px;margin:8px 0 0;white-space:pre-wrap">${list}</pre>`;
+      statusEl.innerHTML=`<strong>${json.recipients.length} recipients:</strong><pre style="font-size:12px;margin:8px 0 0;white-space:pre-wrap">${list}${debug}</pre>`;
     } else {
       statusEl.style.color='var(--red)';statusEl.textContent='Error: '+(json.error||'Unknown error');
     }
@@ -2181,6 +2307,202 @@ async function adminSendSummary(){
     statusEl.style.color='var(--red)';
     statusEl.textContent='Error: '+e.message;
   }
+}
+
+// ── Add a Term ────────────────────────────────────────────────────────────────
+
+const TERM_VENUES={
+  TD:{venueKey:'thames_ditton',weekday:5,defaultStart:'17:50',defaultEnd:'19:00',
+      label:'Esher college - Thames Ditton',capacity:12,pricePence:975},
+  WM:{venueKey:'wimbledon',weekday:3,defaultStart:'19:05',defaultEnd:'20:15',
+      label:'Wimbledon College',capacity:12,pricePence:1050},
+  KN:{venueKey:'kingston',weekday:4,defaultStart:'18:00',defaultEnd:'19:30',
+      label:'Fairfield Recreation Ground - Kingston',capacity:14,pricePence:1000},
+  SU:{venueKey:'sunbury',weekday:3,defaultStart:'19:00',defaultEnd:'20:30',
+      label:' - Sunbury',capacity:12,pricePence:1000},
+};
+
+function termOnVenueChange(){
+  const v=TERM_VENUES[document.getElementById('term-venue').value];
+  if(!v)return;
+  document.getElementById('term-start').value=v.defaultStart;
+  document.getElementById('term-end').value=v.defaultEnd;
+  document.getElementById('term-price').value=(v.pricePence/100).toFixed(2);
+  document.getElementById('term-capacity').value=v.capacity;
+  document.getElementById('term-venue-label').value=v.label;
+  document.getElementById('term-start-num').value=1;
+  _termPreview=[];
+  document.getElementById('term-preview').innerHTML='';
+  document.getElementById('term-create-btn').disabled=true;
+}
+
+function termOrdinal(n){
+  if(n>=11&&n<=13)return n+'th';
+  switch(n%10){case 1:return n+'st';case 2:return n+'nd';case 3:return n+'rd';default:return n+'th';}
+}
+
+function termFmtRange(startStr,endStr){
+  // Formats "17:50","19:00" → "5:50pm-7pm"  (am/pm on both times, matches SumUp convention)
+  const fmt=s=>{const[h,m]=s.split(':').map(Number);const hr=h>12?h-12:(h===0?12:h);const sfx=h>=12?'pm':'am';return m===0?`${hr}${sfx}`:`${hr}:${String(m).padStart(2,'0')}${sfx}`;};
+  return fmt(startStr)+'-'+fmt(endStr);
+}
+
+function termMakeProductName(code,date,startStr,endStr,venueLabel){
+  const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return`${code} - ${DAYS[date.getDay()]} ${termOrdinal(date.getDate())} ${MONTHS[date.getMonth()]} ${termFmtRange(startStr,endStr)} (${venueLabel})`;
+}
+
+function termGenerateDates(weekday,startDate,endDate,skipSet){
+  const dates=[];
+  const d=new Date(startDate+'T12:00:00');
+  while(d.getDay()!==weekday)d.setDate(d.getDate()+1);
+  const end=new Date(endDate+'T23:59:59');
+  while(d<=end){
+    const iso=d.toISOString().slice(0,10);
+    if(!skipSet.has(iso))dates.push(new Date(d));
+    d.setDate(d.getDate()+7);
+  }
+  return dates;
+}
+
+// Convert London local time (HH:MM) on a given date to a UTC ISO string
+function termLondonToUTC(dateStr,timeStr){
+  const ref=new Date(dateStr+'T12:00:00Z');
+  // Find London's UTC offset: format noon-UTC in London and compare hours
+  const londonH=parseInt(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'numeric',hour12:false}).format(ref).replace(/[^\d]/g,''),10);
+  const offsetH=londonH-12; // +1 for BST, 0 for GMT
+  const[h,m]=timeStr.split(':').map(Number);
+  const utcH=((h-offsetH)%24+24)%24;
+  return`${dateStr}T${String(utcH).padStart(2,'0')}:${String(m).padStart(2,'0')}:00Z`;
+}
+
+let _termPreview=[];
+
+async function termPreview(){
+  const venueCode=document.getElementById('term-venue').value;
+  const v=TERM_VENUES[venueCode];
+  if(!v)return;
+  const startDate=document.getElementById('term-date-from').value;
+  const endDate=document.getElementById('term-date-to').value;
+  const startTime=document.getElementById('term-start').value;
+  const endTime=document.getElementById('term-end').value;
+  const pricePence=Math.round(parseFloat(document.getElementById('term-price').value||'0')*100);
+  const capacity=parseInt(document.getElementById('term-capacity').value,10)||12;
+  const venueLabel=document.getElementById('term-venue-label').value.trim();
+  const skipRaw=document.getElementById('term-skip').value;
+  const skipSet=new Set(skipRaw.split(/[\n,]/).map(s=>s.trim()).filter(Boolean));
+
+  if(!startDate||!endDate){alert('Enter start and end dates first.');return;}
+
+  const previewEl=document.getElementById('term-preview');
+  previewEl.innerHTML='<div style="font-size:12px;color:var(--muted)">Loading existing codes…</div>';
+  document.getElementById('term-create-btn').disabled=true;
+
+  // Auto-detect next number from DB, then apply any manual override
+  let nextNum=1;
+  try{
+    const{data}=await db.from('sessions').select('code')
+      .like('code',venueCode+'%').not('code','is',null)
+      .order('code',{ascending:false}).limit(1);
+    if(data?.length){
+      const n=parseInt(data[0].code.slice(venueCode.length),10);
+      if(!isNaN(n))nextNum=n+1;
+    }
+  }catch(e){previewEl.innerHTML='<div style="color:var(--red);font-size:12px">Could not load codes: '+escHtml(e.message)+'</div>';return;}
+  // Let the user override (e.g. table is empty but codes already exist in SumUp)
+  const manualNum=parseInt(document.getElementById('term-start-num').value,10);
+  if(!isNaN(manualNum)&&manualNum>=1)nextNum=manualNum;
+
+  const dates=termGenerateDates(v.weekday,startDate,endDate,skipSet);
+  if(!dates.length){
+    previewEl.innerHTML='<div style="font-size:12px;color:var(--muted)">No dates generated — check your date range.</div>';
+    _termPreview=[];
+    return;
+  }
+
+  const DAYS_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  _termPreview=dates.map((date,i)=>{
+    const code=venueCode+String(nextNum+i).padStart(3,'0');
+    const dateStr=date.toISOString().slice(0,10);
+    const productName=termMakeProductName(code,date,startTime,endTime,venueLabel);
+    return{
+      code,venue_key:v.venueKey,venue_code:venueCode,match_date:dateStr,
+      starts_at:termLondonToUTC(dateStr,startTime),
+      ends_at:termLondonToUTC(dateStr,endTime),
+      price_pence:pricePence,capacity,sumup_product_name:productName,status:'open'
+    };
+  });
+
+  const rows=_termPreview.map(s=>{
+    const d=new Date(s.starts_at);
+    return`<tr>
+      <td style="padding:5px 8px;font-weight:700;white-space:nowrap;font-size:12px">${escHtml(s.code)}</td>
+      <td style="padding:5px 8px;white-space:nowrap;font-size:12px">${DAYS_SHORT[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]}</td>
+      <td style="padding:5px 8px;font-size:11px;color:#555;word-break:break-all">${escHtml(s.sumup_product_name)}</td>
+    </tr>`;
+  }).join('');
+
+  previewEl.innerHTML=`
+    <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:8px">${_termPreview.length} sessions to create</div>
+    <div style="overflow-x:auto;border:1px solid var(--border);border-radius:8px">
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr style="background:var(--bg)">
+          <th style="padding:5px 8px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;white-space:nowrap">Code</th>
+          <th style="padding:5px 8px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;white-space:nowrap">Date</th>
+          <th style="padding:5px 8px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">SumUp Product Name</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  document.getElementById('term-create-btn').disabled=false;
+}
+
+async function termCreate(){
+  if(!_termPreview.length)return;
+  const btn=document.getElementById('term-create-btn');
+  btn.disabled=true;btn.textContent='Creating…';
+  const statusEl=document.getElementById('term-create-status');
+  statusEl.textContent='';statusEl.style.color='var(--muted)';
+
+  const rows=_termPreview.map(s=>({
+    code:s.code,venue_key:s.venue_key,venue_code:s.venue_code,match_date:s.match_date,
+    starts_at:s.starts_at,ends_at:s.ends_at,price_pence:s.price_pence,
+    capacity:s.capacity,sumup_product_name:s.sumup_product_name,status:s.status
+  }));
+
+  const{error}=await db.from('sessions').upsert(rows,{onConflict:'venue_code,match_date'});
+  btn.textContent='Create sessions in Supabase';
+
+  if(error){
+    btn.disabled=false;
+    statusEl.style.color='var(--red)';statusEl.textContent='Error: '+error.message;
+    return;
+  }
+
+  // Build copy table for SumUp
+  const copyRows=_termPreview.map(s=>{
+    const safeName=escHtml(s.sumup_product_name).replace(/'/g,'&#39;');
+    return`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:12px;color:var(--navy);flex:1;word-break:break-all">${escHtml(s.sumup_product_name)}</span>
+      <button onclick="termCopy(this,'${safeName}')" style="flex-shrink:0;padding:3px 10px;border:1px solid var(--border);border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;background:#fff;color:var(--navy);white-space:nowrap">Copy</button>
+    </div>`;
+  }).join('');
+
+  statusEl.style.color='var(--green)';
+  statusEl.innerHTML=`<div style="font-weight:700;margin-bottom:8px">✅ ${_termPreview.length} sessions created.</div>
+    <div style="font-size:12px;color:var(--navy);margin-bottom:6px">Now add each product in SumUp → copy the name below, set the price, save. The website builds the booking link automatically from the name.</div>
+    <div style="background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:8px 12px">${copyRows}</div>`;
+  _termPreview=[];
+}
+
+function termCopy(btn,name){
+  navigator.clipboard.writeText(name).then(()=>{
+    btn.textContent='✓';btn.style.background='#dcfce7';btn.style.color='#166534';
+    setTimeout(()=>{btn.textContent='Copy';btn.style.background='#fff';btn.style.color='var(--navy)';},2000);
+  });
 }
 
 window.addEventListener('DOMContentLoaded',init);
