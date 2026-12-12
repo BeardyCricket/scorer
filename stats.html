@@ -1017,7 +1017,7 @@ async function fetchAllData(){
     .filter(r=>r.payload?.history?.length>0&&r.payload?.status==='finished')
     .map(r=>({
       matchId:r.match_id,
-      date:new Date(r.updated_at),
+      date:r.payload?.match_date?new Date(r.payload.match_date+'T12:00:00Z'):new Date(r.updated_at),
       soWinner:r.payload.superover_winner||null,
       pairColors:(()=>{
         const pl=r.payload;
