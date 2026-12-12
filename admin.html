@@ -1839,13 +1839,21 @@ async function adminResolveChallenges(){
 
   // Use the payload's match_date for challenges (may differ from updated_at if match was completed late)
   const challengeDate=matchRow.payload?.match_date||matchDate;
+  const prevDay=new Date(new Date(challengeDate+'T12:00:00Z').getTime()-86400000).toISOString().slice(0,10);
   statusEl.textContent=`Match found (match date: ${challengeDate}) — loading challenges…`;
 
-  // Get accepted and already-completed challenges for this date (re-resolve both)
-  const{data:challenges}=await db.from('challenges').select('*')
+  // Get accepted and already-completed challenges for this date; fall back to previous day
+  let{data:challenges}=await db.from('challenges').select('*')
     .eq('match_date',challengeDate).in('status',['accepted','completed']);
+  let usedDate=challengeDate;
+  if(!challenges?.length){
+    const{data:prev}=await db.from('challenges').select('*')
+      .eq('match_date',prevDay).in('status',['accepted','completed']);
+    if(prev?.length){challenges=prev;usedDate=prevDay;}
+  }
 
-  if(!challenges?.length){statusEl.style.color='var(--muted)';statusEl.textContent=`No challenges found for match date ${challengeDate}.`;return;}
+  if(!challenges?.length){statusEl.style.color='var(--muted)';statusEl.textContent=`No challenges found for ${challengeDate} or ${prevDay}.`;return;}
+  statusEl.textContent=`Match found — ${challenges.length} challenge(s) on ${usedDate}…`;
 
   const played=name=>history.some(b=>b.facing===name||b.bowling===name);
   let resolved=0,voided=0;
